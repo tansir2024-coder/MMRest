@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument('--selection-rule', choices=['official_joint', 'validation'], default='official_joint')
+parser.add_argument('--triplet-rule', choices=['cluster', 'paper'], default='cluster')
 options = parser.parse_args()
 os.chdir(ROOT)
 os.environ['HF_HUB_OFFLINE'] = '1'
@@ -18,11 +19,27 @@ sys.path.insert(0, str(ROOT / 'src'))
 import torch
 from model import MMRest
 import data_loader
+from PyMMLCNLoss import PyMMLCNLoss
 
 stats = {'train_batches': 0, 'eval_batches': 0, 'eval_with_metric_cache': 0,
          'loader_passes': {'train': 0, 'valid': 0, 'test': 0}}
 forward = MMRest.forward
 get_loader = data_loader.get_loader
+metric_forward = PyMMLCNLoss.forward
+stats['metric_batches'] = 0
+stats['triplet_rule'] = options.triplet_rule
+
+
+def observe_metric(self, *args, **kwargs):
+    assert self.triplet_rule == options.triplet_rule
+    loss = metric_forward(self, *args, **kwargs)
+    if not torch.isfinite(loss):
+        raise RuntimeError('Nonfinite MMC loss')
+    stats['metric_batches'] += 1
+    return loss
+
+
+PyMMLCNLoss.forward = observe_metric
 
 
 class ObservedLoader:
@@ -60,7 +77,7 @@ def observe(self, *args, **kwargs):
 MMRest.forward = observe
 sys.argv = ['src/main.py', '--dataset', 'mosi', '--batch_size', '64',
             '--num_epochs', '200', '--patience', '10', '--seed', '1111',
-            '--selection_rule', options.selection_rule]
+            '--selection_rule', options.selection_rule, '--triplet_rule', options.triplet_rule]
 stats['command_arguments'] = sys.argv[:]
 started = time.time()
 torch.cuda.reset_peak_memory_stats()
@@ -69,6 +86,7 @@ try:
     if options.selection_rule == 'validation':
         assert stats['loader_passes']['test'] == 1, 'Test set must be evaluated only once'
     assert stats['eval_batches'] == stats['eval_with_metric_cache']
+    assert stats['metric_batches'] == stats['train_batches']
     stats['status'] = 'passed'
 except Exception as error:
     stats['status'] = 'failed'
@@ -78,6 +96,8 @@ finally:
     stats['seconds'] = time.time() - started
     stats['peak_cuda_allocated_mib'] = torch.cuda.max_memory_allocated() / 2**20
     out = ROOT / ('runs/mosi-validation' if options.selection_rule == 'validation' else 'runs/mosi-geometry')
+    if options.triplet_rule == 'paper':
+        out = out.with_name(out.name + '-paper')
     out.mkdir(parents=True, exist_ok=True)
     (out / 'run.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
     print('[geometry experiment] ' + json.dumps(stats), flush=True)

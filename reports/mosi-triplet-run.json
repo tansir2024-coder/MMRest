@@ -1,0 +1,32 @@
+{
+  "train_batches": 357,
+  "eval_batches": 79,
+  "eval_with_metric_cache": 79,
+  "loader_passes": {
+    "train": 17,
+    "valid": 17,
+    "test": 1
+  },
+  "metric_batches": 357,
+  "triplet_rule": "paper",
+  "command_arguments": [
+    "src/main.py",
+    "--dataset",
+    "mosi",
+    "--batch_size",
+    "64",
+    "--num_epochs",
+    "200",
+    "--patience",
+    "10",
+    "--seed",
+    "1111",
+    "--selection_rule",
+    "validation",
+    "--triplet_rule",
+    "paper"
+  ],
+  "status": "passed",
+  "seconds": 150.5943489074707,
+  "peak_cuda_allocated_mib": 4005.4658203125
+}

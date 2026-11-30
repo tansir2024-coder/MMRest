@@ -34,7 +34,7 @@ class PyMMLCNLoss(nn.Module):
 	def __init__(self, v1: float = 0.1, v2: float = 1.0, alpha_: float = 0.5, beta: float = 1e-2,
 				 max_clusters: int = 7, max_pairs_per_cluster: int = 4000,
 				 random_state: int = 0,
-				 xi: float = 1.0):
+				 xi: float = 1.0, triplet_rule: str = 'cluster'):
 		super().__init__()
 		self.v1 = float(v1)
 		self.v2 = float(v2)
@@ -46,6 +46,9 @@ class PyMMLCNLoss(nn.Module):
 		self.random_state = int(random_state)
 
 		self.xi = float(xi)
+		if triplet_rule not in ('cluster', 'paper'):
+			raise ValueError('triplet_rule must be cluster or paper')
+		self.triplet_rule = triplet_rule
 
 
 		self._inited = False
@@ -285,6 +288,8 @@ class PyMMLCNLoss(nn.Module):
 
 
 		labels_cat_t = torch.as_tensor(labels_cat, device=device)
+		if self.triplet_rule == 'paper':
+			sentiment_labels_t = torch.as_tensor(bin_labels_all, device=device)
 
 		for i in range(K):
 			Mi = M_list[i] + self.beta * I  # (D,D)
@@ -313,9 +318,16 @@ class PyMMLCNLoss(nn.Module):
 
 
 			ci = C[:, i]
-			k_idx_i = torch.nonzero(labels_cat_t == i, as_tuple=False).view(-1)
+			if self.triplet_rule == 'paper':
+				# Literal T_ij: all samples matching center i's voted sentiment.
+				# The paper does not add a receptive-field membership constraint.
+				k_idx_i = torch.nonzero(sentiment_labels_t == present_bins[i], as_tuple=False).view(-1)
+			else:
+				k_idx_i = torch.nonzero(labels_cat_t == i, as_tuple=False).view(-1)
 			for j in range(K):
 				if j == i:
+					continue
+				if self.triplet_rule == 'paper' and present_bins[j] == present_bins[i]:
 					continue
 				Mj = M_list[j] + self.beta * I
 				cj = C[:, j]

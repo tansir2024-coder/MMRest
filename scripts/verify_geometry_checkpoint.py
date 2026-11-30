@@ -71,6 +71,7 @@ torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
 assert first_difference > 0, 'Geometry did not change predictions'
 metrics = eval_mosi(actual, actual_truths)
 report = {'epoch': epoch, 'samples': len(actual),
+          'triplet_rule': metric.triplet_rule,
           'selection': selection, 'reference_in_checkpoint': reference_in_checkpoint,
           'max_absolute_reload_prediction_difference': (actual - expected).abs().max().item(),
           'first_batch_mean_absolute_geometry_effect': first_difference,

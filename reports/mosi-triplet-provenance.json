@@ -1,0 +1,56 @@
+{
+  "parent_commit": "d79665f73ee666298d9e302a01d8fee6fa84a4e8",
+  "official_files_verified": 20,
+  "prior_artifacts_unchanged": {
+    "pre_trained_models/best_model.pt": true,
+    "runs/mosi-baseline-20261130-195900/best_model.pt": true,
+    "pre_trained_models/mosi_geometry_full.pt": true,
+    "runs/mosi-baseline-20261130-195900/training.log": true,
+    "runs/mosi-geometry/console.log": true,
+    "pre_trained_models/mosi_validation_full.pt": true,
+    "pre_trained_models/mosi_validation_full.test-predictions.pt": true,
+    "runs/mosi-validation/console.log": true,
+    "runs/mosi-validation/reload-console.log": true,
+    "runs/mosi-validation/checkpoint-test.log": true
+  },
+  "source_sha256": {
+    "requirements-lock.txt": "2de863609cc19cd7c454716a425b49bc00b597eccef451588fabfa94b04d30d8",
+    "scripts/check_environment.py": "afb463f4370efbeae99151acd139a58d95edf3b47935fe0dc6739e0dd0f949ec",
+    "scripts/check_mosi_data.py": "4f5a5f4e1c4df94e28933fcf1e5ad97ae4f74ed4ccb7e077061abeb5fe579a2b",
+    "scripts/check_validation_run.py": "75df53ba3971c6955624ee5cc1ab42007826109f7dffa4fcad47691d79630d85",
+    "scripts/compare_mosi_runs.py": "b54908688c222bb74ec8a5760eca2e2b042c831d35d76b03a33b504dd5fcc281",
+    "scripts/run_geometry_experiment.py": "d5d6b9c87cb415b3599fc834f0c9846fa77d9b1e98e8e130e79877e37042aff4",
+    "scripts/run_official_smoke.py": "046ea3e569cd21ad431ca128cc3a21d3b8bde6a540a092ffe72c025187e942ed",
+    "scripts/test_checkpoint.py": "825862fae802d8252ac85e70142896ae3ce8d632700de235a6c553b57e977cf1",
+    "scripts/test_triplets.py": "351cf94f910648474156542c49f742e69f58a89b1845e999f49564a21edee667",
+    "scripts/verify_geometry_checkpoint.py": "142fd4d389608b4e9e27bb1c06da86ce3a22456f0cc1ec26c273318b6e434320",
+    "src/checkpoint.py": "c2cc882843768b1fea2b8c293fedcef48c13a3f0d48fb947afaf3aeea484cc04",
+    "src/config.py": "9872094a6d2577e5b207dc49d8400f30a576faa6c8f38492b093509b51a39159",
+    "src/create_dataset.py": "203d17980e21d0957165e4f1201188a84629fb9650b996882be5872a2ce4693f",
+    "src/data_loader.py": "62b0380221df68202856e8e3761ba791ac02d4c02d8f331defad8fc65c386e7d",
+    "src/main.py": "e7cc98d9d564847b17b804f693604063a8164481f1012ba32fec710b840feba0",
+    "src/model.py": "14168589b95752d266eba163e5c9fcde0dfb82329fcc46eae9a6ab6cb6f66eb3",
+    "src/modules/encoders.py": "f1c5d42645a7d0ce1178bd7773181d871aca11ad80698fa7469dd6c9495a72b0",
+    "src/modules/multihead_attention.py": "1669f2f477d6b5fff23eec5a243ce53aeb601a8fcfe74142c07784a038e4e071",
+    "src/modules/position_embedding.py": "d07dd3425fec3cd5e8f16b8a2522b7e3290e0f1f2693e05beb2b39413223fe18",
+    "src/modules/transformer.py": "13dc40411668370a217febe00ac7b5d595637f5045e96bacda134b024f16db65",
+    "src/optimizers.py": "23d4163eb7f979c7cc275b7b7c2633ed80ac14d5a1fb0836ba7985287893c2b7",
+    "src/PyMMLCNLoss.py": "dea4012731dfc35ecac553cb2762d3ea976fe9c1611437b704256643587826b6",
+    "src/solver.py": "36c500deffc1f4402f595d348cfb250465de613fbaa4691b256acca1766340ac",
+    "src/utils/__init__.py": "4e78eec1f24147b0c8825b531b571fd095e040aa12859f6ab8e18ff74cd05cba",
+    "src/utils/eval_metrics.py": "28af27f65bf00f3d6fd7cae3a9392b2fa5b1da50414a051b8f034b06517a98fa",
+    "src/utils/functions.py": "4137fe40b366942117626f4f81e8492a3b06a2def8f439c17ff3a23aef45d3eb",
+    "src/utils/tools.py": "a068c74e8dcb83f2e93e857896d0cc041a70880658e36090d6344f90c5c30402"
+  },
+  "artifact_sha256": {
+    "pre_trained_models/mosi_validation_paper_full.pt": "ccae9a47268ad3acadeb5caba95669a499b34dff58d4e6c9569ac0e1c45d6a83",
+    "pre_trained_models/mosi_validation_paper_full.test-predictions.pt": "3135f2f1278a11d79f1ba71ee4a491dbc56a78957fdd78376a526e15b127f538",
+    "runs/mosi-validation-paper/console.log": "0e51acdd480d221c1f267867c765ffd4d00a086b3c735b46d0489c5f745277c1",
+    "runs/mosi-validation-paper/reload-console.log": "9fdd283cfeeadaf080aa0d86c9f95d1891a15b59506dc86d64dcc81a4f7f0d46",
+    "runs/mosi-validation-paper/checkpoint-test.log": "241af864006b6495637786c18e3a0f9fc470835ddfd696c411a18ba2ca2c8014"
+  },
+  "triplet_tests": {
+    "four_scalar_oracle_loss_and_gradient_cases": "passed",
+    "four_cluster_vs_untouched_official_cases_exact": "passed"
+  }
+}

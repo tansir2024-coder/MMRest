@@ -66,7 +66,8 @@ class Solver(object):
         self.y_pre = torch.tensor([])
         self.p_value =[]
         self.t_statistic = []
-        self.c_sim_loss = PyMMLCNLoss(v1=hp.v1, v2=hp.v2, xi=hp.xi, alpha_=hp.alpha_, max_clusters=hp.k)
+        self.c_sim_loss = PyMMLCNLoss(v1=hp.v1, v2=hp.v2, xi=hp.xi, alpha_=hp.alpha_,
+                                    max_clusters=hp.k, triplet_rule=hp.triplet_rule)
         self.update_batch = hp.update_batch
 
         # initialize the model
@@ -347,8 +348,11 @@ class Solver(object):
             validation_only = self.hp.selection_rule == 'validation'
             checkpoint_name = '{}_{}_full.pt'.format(
                 self.hp.dataset, 'validation' if validation_only else 'geometry')
+            if self.hp.triplet_rule == 'paper':
+                checkpoint_name = checkpoint_name.replace('_full.pt', '_paper_full.pt')
             checkpoint_path = Path(__file__).resolve().parents[1] / 'pre_trained_models' / checkpoint_name
             print('Selection rule: {}'.format(self.hp.selection_rule))
+            print('Triplet rule: {}'.format(self.hp.triplet_rule))
             for epoch in range(1, self.hp.num_epochs + 1):
                 start = time.time()
                 train_loss = train(model, optimizer_main, criterion, epoch, 1)

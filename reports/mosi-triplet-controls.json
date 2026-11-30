@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "normalized_missing_legacy_triplet_rule_to": "cluster",
+  "differences": {
+    "config": {
+      "triplet_rule": {
+        "baseline": "cluster",
+        "candidate": "paper"
+      }
+    },
+    "metric_config": {
+      "triplet_rule": {
+        "baseline": "cluster",
+        "candidate": "paper"
+      }
+    }
+  },
+  "baseline_epoch": 18,
+  "candidate_epoch": 7,
+  "baseline_selection": {
+    "best_valid": 0.6828970984600516,
+    "patience": 10,
+    "rule": "validation"
+  },
+  "candidate_selection": {
+    "best_valid": 0.6997397927217609,
+    "patience": 10,
+    "rule": "validation"
+  }
+}

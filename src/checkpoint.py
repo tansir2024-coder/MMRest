@@ -17,7 +17,7 @@ def save_checkpoint(path, model, metric, args, epoch, optimizer_main,
         'metric': metric.state_dict(),
         'metric_config': {key: getattr(metric, key) for key in
                           ('v1', 'v2', 'alpha_', 'beta', 'max_clusters',
-                           'max_pairs_per_cluster', 'random_state', 'xi')},
+                           'max_pairs_per_cluster', 'random_state', 'xi', 'triplet_rule')},
         'feature_dim': metric._feat_dim,
         'clusters': {'centers': np.array(metric._cached_centers, copy=True),
                      'count': metric._cached_K,
@@ -46,6 +46,7 @@ def restore_checkpoint(path, model, metric, device, optimizer_main=None,
         raise ValueError('Expected a complete MMRest checkpoint, not a legacy model-only file')
     for key, value in payload['metric_config'].items():
         setattr(metric, key, value)
+    metric.triplet_rule = payload['metric_config'].get('triplet_rule', 'cluster')
     metric._ensure_params(payload['feature_dim'], device)
     # Official forward registers this Parameter alias on its first call.
     # A fresh metric has not run forward yet, so create it before strict loading.

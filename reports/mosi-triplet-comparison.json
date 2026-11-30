@@ -1,0 +1,338 @@
+{
+  "baseline": {
+    "log": "runs/mosi-validation/console.log",
+    "epochs_completed": 28,
+    "selected_epoch": 18,
+    "metrics": {
+      "mae": 0.7171672,
+      "corr": 0.7868316659008886,
+      "acc5": 0.5291545189504373,
+      "acc7": 0.45481049562682213,
+      "f1_all": 0.8245,
+      "f1_non0": 0.8414,
+      "acc2_all": 0.8251,
+      "acc2_non0": 0.8415
+    },
+    "epochs": [
+      {
+        "epoch": 1,
+        "seconds": 8.9782,
+        "valid_mae": 0.9766,
+        "test_mae": null
+      },
+      {
+        "epoch": 2,
+        "seconds": 8.3636,
+        "valid_mae": 0.9411,
+        "test_mae": null
+      },
+      {
+        "epoch": 3,
+        "seconds": 8.3737,
+        "valid_mae": 0.7808,
+        "test_mae": null
+      },
+      {
+        "epoch": 4,
+        "seconds": 8.648,
+        "valid_mae": 0.7895,
+        "test_mae": null
+      },
+      {
+        "epoch": 5,
+        "seconds": 8.3787,
+        "valid_mae": 0.7486,
+        "test_mae": null
+      },
+      {
+        "epoch": 6,
+        "seconds": 8.5236,
+        "valid_mae": 0.7256,
+        "test_mae": null
+      },
+      {
+        "epoch": 7,
+        "seconds": 8.5466,
+        "valid_mae": 0.7602,
+        "test_mae": null
+      },
+      {
+        "epoch": 8,
+        "seconds": 8.3999,
+        "valid_mae": 0.7058,
+        "test_mae": null
+      },
+      {
+        "epoch": 9,
+        "seconds": 8.6669,
+        "valid_mae": 0.7233,
+        "test_mae": null
+      },
+      {
+        "epoch": 10,
+        "seconds": 8.409,
+        "valid_mae": 0.7615,
+        "test_mae": null
+      },
+      {
+        "epoch": 11,
+        "seconds": 8.3404,
+        "valid_mae": 0.7215,
+        "test_mae": null
+      },
+      {
+        "epoch": 12,
+        "seconds": 8.4213,
+        "valid_mae": 0.7113,
+        "test_mae": null
+      },
+      {
+        "epoch": 13,
+        "seconds": 8.3909,
+        "valid_mae": 0.7127,
+        "test_mae": null
+      },
+      {
+        "epoch": 14,
+        "seconds": 8.3468,
+        "valid_mae": 0.7069,
+        "test_mae": null
+      },
+      {
+        "epoch": 15,
+        "seconds": 8.4311,
+        "valid_mae": 0.7152,
+        "test_mae": null
+      },
+      {
+        "epoch": 16,
+        "seconds": 8.4367,
+        "valid_mae": 0.6892,
+        "test_mae": null
+      },
+      {
+        "epoch": 17,
+        "seconds": 8.6175,
+        "valid_mae": 0.706,
+        "test_mae": null
+      },
+      {
+        "epoch": 18,
+        "seconds": 8.4208,
+        "valid_mae": 0.6829,
+        "test_mae": null
+      },
+      {
+        "epoch": 19,
+        "seconds": 8.5595,
+        "valid_mae": 0.7001,
+        "test_mae": null
+      },
+      {
+        "epoch": 20,
+        "seconds": 8.4028,
+        "valid_mae": 0.6921,
+        "test_mae": null
+      },
+      {
+        "epoch": 21,
+        "seconds": 8.3787,
+        "valid_mae": 0.6862,
+        "test_mae": null
+      },
+      {
+        "epoch": 22,
+        "seconds": 8.4136,
+        "valid_mae": 0.7093,
+        "test_mae": null
+      },
+      {
+        "epoch": 23,
+        "seconds": 8.5681,
+        "valid_mae": 0.6921,
+        "test_mae": null
+      },
+      {
+        "epoch": 24,
+        "seconds": 8.4164,
+        "valid_mae": 0.7129,
+        "test_mae": null
+      },
+      {
+        "epoch": 25,
+        "seconds": 8.4745,
+        "valid_mae": 0.6914,
+        "test_mae": null
+      },
+      {
+        "epoch": 26,
+        "seconds": 8.3801,
+        "valid_mae": 0.7057,
+        "test_mae": null
+      },
+      {
+        "epoch": 27,
+        "seconds": 8.5179,
+        "valid_mae": 0.6901,
+        "test_mae": null
+      },
+      {
+        "epoch": 28,
+        "seconds": 8.3975,
+        "valid_mae": 0.7103,
+        "test_mae": null
+      }
+    ],
+    "geometry_fallback_warnings": 0
+  },
+  "candidate": {
+    "log": "runs/mosi-validation-paper/console.log",
+    "epochs_completed": 17,
+    "selected_epoch": 7,
+    "metrics": {
+      "mae": 0.72427183,
+      "corr": 0.795575946829378,
+      "acc5": 0.5247813411078717,
+      "acc7": 0.4446064139941691,
+      "f1_all": 0.8227,
+      "f1_non0": 0.8411,
+      "acc2_all": 0.8236,
+      "acc2_non0": 0.8415
+    },
+    "epochs": [
+      {
+        "epoch": 1,
+        "seconds": 9.0193,
+        "valid_mae": 1.0297,
+        "test_mae": null
+      },
+      {
+        "epoch": 2,
+        "seconds": 8.1542,
+        "valid_mae": 0.7935,
+        "test_mae": null
+      },
+      {
+        "epoch": 3,
+        "seconds": 8.391,
+        "valid_mae": 0.7387,
+        "test_mae": null
+      },
+      {
+        "epoch": 4,
+        "seconds": 8.2487,
+        "valid_mae": 0.8542,
+        "test_mae": null
+      },
+      {
+        "epoch": 5,
+        "seconds": 8.0688,
+        "valid_mae": 0.7714,
+        "test_mae": null
+      },
+      {
+        "epoch": 6,
+        "seconds": 8.1296,
+        "valid_mae": 0.758,
+        "test_mae": null
+      },
+      {
+        "epoch": 7,
+        "seconds": 8.1102,
+        "valid_mae": 0.6997,
+        "test_mae": null
+      },
+      {
+        "epoch": 8,
+        "seconds": 8.1843,
+        "valid_mae": 0.7124,
+        "test_mae": null
+      },
+      {
+        "epoch": 9,
+        "seconds": 8.2415,
+        "valid_mae": 0.7418,
+        "test_mae": null
+      },
+      {
+        "epoch": 10,
+        "seconds": 8.2792,
+        "valid_mae": 0.7285,
+        "test_mae": null
+      },
+      {
+        "epoch": 11,
+        "seconds": 8.2367,
+        "valid_mae": 0.8345,
+        "test_mae": null
+      },
+      {
+        "epoch": 12,
+        "seconds": 8.2944,
+        "valid_mae": 0.7571,
+        "test_mae": null
+      },
+      {
+        "epoch": 13,
+        "seconds": 8.2269,
+        "valid_mae": 0.718,
+        "test_mae": null
+      },
+      {
+        "epoch": 14,
+        "seconds": 8.2648,
+        "valid_mae": 0.7491,
+        "test_mae": null
+      },
+      {
+        "epoch": 15,
+        "seconds": 8.2593,
+        "valid_mae": 0.7806,
+        "test_mae": null
+      },
+      {
+        "epoch": 16,
+        "seconds": 8.1333,
+        "valid_mae": 0.7422,
+        "test_mae": null
+      },
+      {
+        "epoch": 17,
+        "seconds": 8.162,
+        "valid_mae": 0.8212,
+        "test_mae": null
+      }
+    ],
+    "geometry_fallback_warnings": 0
+  },
+  "paper_mosi_table1": {
+    "mae": 0.683,
+    "corr": 0.802,
+    "acc5": 0.5642,
+    "acc7": 0.4898,
+    "acc2_all": 0.8464,
+    "acc2_non0": 0.8678,
+    "f1_all": 0.8475,
+    "f1_non0": 0.8689
+  },
+  "candidate_minus_baseline": {
+    "mae": 0.007104629999999945,
+    "corr": 0.008744280928489445,
+    "acc5": -0.004373177842565634,
+    "acc7": -0.010204081632653017,
+    "f1_all": -0.0018000000000000238,
+    "f1_non0": -0.000300000000000078,
+    "acc2_all": -0.0014999999999999458,
+    "acc2_non0": 0.0
+  },
+  "candidate_minus_paper": {
+    "mae": 0.0412718299999999,
+    "corr": -0.006424053170622002,
+    "acc5": -0.039418658892128366,
+    "acc7": -0.0451935860058309,
+    "acc2_all": -0.022800000000000042,
+    "acc2_non0": -0.02629999999999999,
+    "f1_all": -0.024800000000000044,
+    "f1_non0": -0.027800000000000047
+  }
+}

@@ -46,6 +46,8 @@ def get_args():
     parser.add_argument('-f', default='', type=str)
     parser.add_argument('--selection_rule', choices=['validation', 'official_joint'],
                         default='validation', help='checkpoint selection protocol')
+    parser.add_argument('--triplet_rule', choices=['cluster', 'paper'], default='cluster',
+                        help='inter-cluster triplets: official assignments or paper sentiment labels')
 
     # Tasks
     parser.add_argument('--dataset', type=str, default='mosi', choices=['mosi', 'mosei'],
