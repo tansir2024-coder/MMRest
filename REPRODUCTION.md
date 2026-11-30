@@ -12,7 +12,7 @@
 - `audit_official.py` 和 `audit_results.json`：离线参数计数与调用签名核查。用本机 PyTorch 2.3.0+cu121 的 meta device 构造非 BERT 模块，不下载权重、不分配大模型张量、不训练。
 - `SOURCE_MANIFEST.json`：20 个官方文件已逐个对照 GitHub tree 的 blob SHA1 验证一致，同时记录本地 SHA256；所有官方 Python 文件通过 AST 语法解析。实际调用原 argparse 定义已确认 `--v1 0.7` 报 invalid int value。
 
-以下源码位置均相对于 `official/MMRest/src/`。源码审计和参数核算已完成；随后已创建项目 `.venv` 并通过 CUDA 核心运算检查，详见 `ENVIRONMENT.md`。尚未下载数据/BERT 权重或运行完整训练。
+以下源码位置均相对于 `official/MMRest/src/`。源码审计和参数核算已完成；随后已创建项目 `.venv` 并通过 CUDA 核心运算检查，详见 `ENVIRONMENT.md`。MOSI 数据和 BERT 权重已下载并通过检查，详见 `DATA.md`；MOSEI 尚未下载，尚未运行完整训练。
 
 ## 关键疑点的结论
 
@@ -100,7 +100,7 @@
 
 ## 数据和预训练模型
 
-README 提供 [Google Drive](https://drive.google.com/drive/folders/1djN_EkrwoRLUt7Vq_QfNZgCl_24wBiIK) 和 [百度网盘](https://pan.baidu.com/share/init?surl=Wxo4Bim9JhNmg8265p3ttQ)，提取码 `g3m2`。本次只核查链接和源码所需文件名，尚未下载或校验网盘文件。
+README 提供 [Google Drive](https://drive.google.com/drive/folders/1djN_EkrwoRLUt7Vq_QfNZgCl_24wBiIK) 和 [百度网盘](https://pan.baidu.com/share/init?surl=Wxo4Bim9JhNmg8265p3ttQ)，提取码 `g3m2`。MOSI 文件已从该 Google Drive 下载并检查，具体来源和校验值见 `DATA.md`、`data-check.json`。
 
 计划目录如下，需先修复 `create_dataset.py` 的绝对路径才能按此读取：
 

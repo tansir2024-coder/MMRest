@@ -1,0 +1,146 @@
+{
+  "dataset": "CMU-MOSI",
+  "csv_rows": 2199,
+  "splits": {
+    "train": {
+      "samples": 1284,
+      "label_shape": [
+        1284,
+        1
+      ],
+      "id_label_split_text_checks": "passed",
+      "vision": {
+        "shape": [
+          1284,
+          500,
+          20
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 1
+      },
+      "audio": {
+        "shape": [
+          1284,
+          375,
+          5
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 0
+      }
+    },
+    "valid": {
+      "samples": 229,
+      "label_shape": [
+        229,
+        1
+      ],
+      "id_label_split_text_checks": "passed",
+      "vision": {
+        "shape": [
+          229,
+          500,
+          20
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 0
+      },
+      "audio": {
+        "shape": [
+          229,
+          375,
+          5
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 0
+      }
+    },
+    "test": {
+      "samples": 686,
+      "label_shape": [
+        686,
+        1
+      ],
+      "id_label_split_text_checks": "passed",
+      "vision": {
+        "shape": [
+          686,
+          500,
+          20
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 1
+      },
+      "audio": {
+        "shape": [
+          686,
+          375,
+          5
+        ],
+        "nonfinite_values": 0,
+        "zero_length_samples": 0
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "official/MMRest/datasets/MOSI/mosi_data_noalign.pkl",
+      "bytes": 340956297,
+      "sha256": "637d72469fe19333d7acfe9ca543f0f45af8004f103ed05649881b713c769e45"
+    },
+    {
+      "path": "official/MMRest/datasets/MOSI/MOSI-label.csv",
+      "bytes": 217449,
+      "sha256": "d566a9010cad87574b085bd7a2b3c8a7cf4f1d861d9a3d0d9cee4bf2918f43ef"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/config.json",
+      "bytes": 570,
+      "sha256": "7160e1553ad2ca51d8c1cb066be533db31826e12d173824c1bb0cb1a4f187d20"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/LICENSE",
+      "bytes": 11356,
+      "sha256": "43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/model.safetensors",
+      "bytes": 440449768,
+      "sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/README.md",
+      "bytes": 10517,
+      "sha256": "9187b6018ea0010d884e78e098e328faa1b88b301570d0cce606bb35e4067e17"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/tokenizer.json",
+      "bytes": 466062,
+      "sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/tokenizer_config.json",
+      "bytes": 48,
+      "sha256": "a025160ef0431f1a392f6f050c1310f4c5d9fb6f275932dbccba73c4d214bf10"
+    },
+    {
+      "path": "pretrained/bert-base-uncased/vocab.txt",
+      "bytes": 231508,
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  ],
+  "bert": {
+    "repository": "google-bert/bert-base-uncased",
+    "revision": "86b5e0934494bd15c9632b12f734a8a67f723594",
+    "offline_cuda_forward": "passed",
+    "output_shape": [
+      1,
+      50,
+      768
+    ]
+  },
+  "sources": {
+    "dataset_folder": "https://drive.google.com/drive/folders/1zEykzszVY1h8QRotCLQSK1qzTrePa_6P",
+    "csv_id": "15OLx-t3MJ6rOaFqtPR1tb8LqiUG39czQ",
+    "pkl_id": "1i_IK8-HuQSvC9xuewvQhFOWPUhSMcsgn"
+  }
+}
