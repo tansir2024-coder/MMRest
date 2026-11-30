@@ -1,0 +1,31 @@
+{
+  "scope": "paper consistency audit only; no training or implementation changes",
+  "official_commit": "f83742052509769d488b5a204003a53cf1e60967",
+  "official_files_verified": 20,
+  "working_code_commit": "ae5b7c801f3f0799ff30e1b7596f3d5e11804420",
+  "implementation_diff_empty": true,
+  "sources": {
+    "MMRest_supplemental.pdf": "fbd6e80bb18d52b7f087f7f6b85ed4158255afa5268fb90ed94af292e317b5c8",
+    "Wang_Multi-Metric_Representation_Learning_Strategy_Based_on_Clustering_for_Fine-Grained_Multimodal_CVPR_2026_paper.pdf": "5004af9367b07e1583867439cfdc2bd45ee7812d3222dadf00f53ad25f88f683"
+  },
+  "visual_pages_reviewed": {
+    "main_pdf": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "supplement_pdf": [
+      1
+    ]
+  },
+  "public_repository_check": {
+    "date": "2026-11-30",
+    "main_sha": "f83742052509769d488b5a204003a53cf1e60967",
+    "issues_all_count": 1,
+    "issue_1_comments": 0,
+    "issue_url": "https://github.com/hurriedpi/MMRest/issues/1"
+  },
+  "report": "PAPER_CONSISTENCY.md",
+  "counterexample": "reports/paper-triplet-counterexample.json"
+}

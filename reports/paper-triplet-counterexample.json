@@ -1,0 +1,166 @@
+{
+  "kind": "illustrative constraint enumeration, not a training result",
+  "features": [
+    -1.0,
+    1.0,
+    9.0,
+    11.0,
+    19.0,
+    21.0
+  ],
+  "centers": [
+    0.0,
+    10.0,
+    20.0
+  ],
+  "sample_sentiment_bins": [
+    4,
+    4,
+    4,
+    4,
+    2,
+    2
+  ],
+  "center_vote_bins": [
+    4,
+    4,
+    2
+  ],
+  "cluster_assignments": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    2
+  ],
+  "metric_scalar": 2.01,
+  "alpha": 1.0,
+  "official_triplets": [
+    [
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      0
+    ],
+    [
+      2,
+      1,
+      2
+    ],
+    [
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      1,
+      2
+    ],
+    [
+      4,
+      2,
+      0
+    ],
+    [
+      4,
+      2,
+      1
+    ],
+    [
+      5,
+      2,
+      0
+    ],
+    [
+      5,
+      2,
+      1
+    ]
+  ],
+  "paper_literal_triplets": [
+    [
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      0,
+      2
+    ],
+    [
+      1,
+      1,
+      2
+    ],
+    [
+      2,
+      0,
+      2
+    ],
+    [
+      2,
+      1,
+      2
+    ],
+    [
+      3,
+      0,
+      2
+    ],
+    [
+      3,
+      1,
+      2
+    ],
+    [
+      4,
+      2,
+      0
+    ],
+    [
+      4,
+      2,
+      1
+    ],
+    [
+      5,
+      2,
+      0
+    ],
+    [
+      5,
+      2,
+      1
+    ]
+  ],
+  "official_inter_sum": 0.0,
+  "paper_literal_inter_sum": 800.0,
+  "note": "Raw inter term before v1 weighting or 1/N reduction. Centers and vote labels are consistent with the specified two samples per cluster."
+}

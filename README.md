@@ -4,6 +4,8 @@
 
 ## 当前状态
 
+当前回到[论文一致性核查](PAPER_CONSISTENCY.md)，暂停算法修改与新训练。此前“仅验证集选模”是本项目采用的协议，论文未明确披露对应保存规则；不能将该实验称为严格论文复现。
+
 已完成环境、MOSI/BERT 数据准备、官方逻辑基线和几何评估修复实验。当前 `src/` 默认仅按验证 MAE 选模，早停后恢复完整状态并评估一次测试集，见 [验证集选模实验](VALIDATION_EXPERIMENT.md)。此前结果见 [几何分支修复实验](GEOMETRY_EXPERIMENT.md)和[官方运行验证](OFFICIAL_SMOKE.md)。保留的算法差异见 [复现说明](REPRODUCTION.md)。环境与数据使用方法分别见 [环境说明](ENVIRONMENT.md)、[数据准备](DATA.md)。
 
 ## 项目文件
