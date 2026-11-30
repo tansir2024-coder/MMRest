@@ -1,0 +1,33 @@
+{
+  "parent_commit": "e2c6efc90d03fe02b2310aa0fb35163bb1e100e6",
+  "scope": "read-only fixed-input diagnostics; no optimizer steps or existing implementation changes",
+  "official_files_verified": 20,
+  "prior_artifacts_unchanged": {
+    "pre_trained_models/best_model.pt": true,
+    "runs/mosi-baseline-20261130-195900/best_model.pt": true,
+    "pre_trained_models/mosi_geometry_full.pt": true,
+    "runs/mosi-baseline-20261130-195900/training.log": true,
+    "runs/mosi-geometry/console.log": true,
+    "pre_trained_models/mosi_validation_full.pt": true,
+    "pre_trained_models/mosi_validation_full.test-predictions.pt": true,
+    "runs/mosi-validation/console.log": true,
+    "runs/mosi-validation/reload-console.log": true,
+    "runs/mosi-validation/checkpoint-test.log": true,
+    "pre_trained_models/mosi_validation_paper_full.pt": true,
+    "pre_trained_models/mosi_validation_paper_full.test-predictions.pt": true,
+    "runs/mosi-validation-paper/console.log": true,
+    "runs/mosi-validation-paper/reload-console.log": true,
+    "runs/mosi-validation-paper/checkpoint-test.log": true
+  },
+  "files_sha256": {
+    "scripts/diagnose_triplets.py": "741ae4e9233345e13eaac543f5a689502eac7651accf251597c82fc99fa8be29",
+    "reports/triplet-diagnostics.json": "6eaafef9d6e22fc1707153387d6e4182b208c0cf42b278acaf6f31d0d916d4ba",
+    "runs/triplet-diagnostics/console.log": "29ad96b1746157f698e05b24fe7a40a3c622053b12f1d665abf746c42e90d4ea",
+    "runs/triplet-diagnostics/mosi_validation_full-fixed-inputs.pt": "79db78e77f9ddc80125be33b12977f31b4c18d398b4a5967e2a606c51c3032dd",
+    "runs/triplet-diagnostics/mosi_validation_paper_full-fixed-inputs.pt": "e695969255c4fd3a598d42c3ef31c03e2b841039425112124f1779fac137fcc2"
+  },
+  "anchors": 2,
+  "training_samples_per_anchor": 1284,
+  "paired_batches_per_anchor": 21,
+  "loss_and_gradient_reconstruction_checks": 84
+}
