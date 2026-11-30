@@ -44,6 +44,6 @@ VS Code 中选择此项目的 `.venv\Scripts\python.exe` 作为 Python 解释器
 
 ## 训练准备边界
 
-环境检查不等同于完整模型训练通过。MOSI 数据和 BERT 权重现已准备好，见 `DATA.md`；正式运行仍需修复路径、日志方法、验证调用和 checkpoint 保存等问题，详见 `REPRODUCTION.md`。原始 `official/` 源码保持不变。
+MOSI 数据和 BERT 权重现已准备好，见 `DATA.md`。`src/` 工作副本适配路径、补齐日志方法后，已完成一轮全量训练/验证/测试，见 `OFFICIAL_SMOKE.md`；验证调用和 checkpoint 状态等问题仍保留官方行为，不能据此认定论文复现正确。原始 `official/` 源码保持不变。
 
 工具说明：[uv Python 管理文档](https://docs.astral.sh/uv/guides/install-python/)。CUDA 包版本配套：[PyTorch 官方历史版本表](https://pytorch.org/get-started/previous-versions/)。

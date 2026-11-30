@@ -1,0 +1,36 @@
+{
+  "train_forward_batches": 21,
+  "eval_forward_batches": 15,
+  "train_geometry_batches": 20,
+  "eval_geometry_batches": 0,
+  "mmc_batches": 21,
+  "main_optimizer_steps": 21,
+  "metric_optimizer_steps": 21,
+  "batch_size": 64,
+  "epochs": 1,
+  "last_mmc_loss": 5.681258678436279,
+  "status": "passed",
+  "elapsed_seconds": 14.14,
+  "peak_cuda_allocated_mib": 4005.5,
+  "peak_cuda_reserved_mib": 4404.0,
+  "local_source_changes": [
+    "config.py",
+    "create_dataset.py",
+    "data_loader.py",
+    "modules/encoders.py",
+    "solver.py"
+  ],
+  "official_snapshot_sha256_verified": true,
+  "validation_samples": 229,
+  "test_samples": 686,
+  "validation_mae_rounded": 0.987,
+  "test_metrics": {
+    "mae": 0.8521216,
+    "corr": 0.727595597372987,
+    "acc7": 0.380466472303207,
+    "acc5": 0.4402332361516035,
+    "acc2_all": 0.8003,
+    "acc2_nonzero": 0.8262
+  },
+  "scope": "One epoch execution check, preserving public algorithm and evaluation behavior. Not paper reproduction."
+}

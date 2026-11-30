@@ -1,0 +1,76 @@
+--- official/MMRest/src/config.py
++++ src/config.py
+@@ -20,7 +20,7 @@
+ sdk_dir = project_dir.joinpath('CMU-MultimodalSDK')
+ print(sdk_dir)
+ # data_dir==/media/data2/zhukang/first_pro/Multimodal-Infomax-main/datasets
+-data_dir = project_dir.joinpath('datasets')
++data_dir = project_dir.joinpath('official', 'MMRest', 'datasets')
+ data_dict = {'mosi': data_dir.joinpath('MOSI'), 'mosei': data_dir.joinpath(
+     'MOSEI'), 'ur_funny': data_dir.joinpath('UR_FUNNY')}
+ optimizer_dict = {'RMSprop': optim.RMSprop, 'Adam': optim.Adam}
+--- official/MMRest/src/create_dataset.py
++++ src/create_dataset.py
+@@ -67,8 +67,8 @@
+             # pickle_filename = '../datasets/MOSI/mosi_data_noalign.pkl'
+             # csv_filename = '../datasets/MOSI/MOSI-label.csv'
+ 
+-            pickle_filename = '/mnt/h/Demo2/MMRest/MMRest-main/MMRest/datasets/MOSI/mosi_data_noalign.pkl'
+-            csv_filename = '/mnt/h/Demo2/MMRest/MMRest-main/MMRest/datasets/MOSI/MOSI-label.csv'
++            pickle_filename = os.path.join(DATA_PATH, 'mosi_data_noalign.pkl')
++            csv_filename = os.path.join(DATA_PATH, 'MOSI-label.csv')
+ 
+             with open(pickle_filename, 'rb') as f:
+  
+@@ -248,8 +248,8 @@
+             # first we align to words with averaging, collapse_function receives a list of functions
+             # dataset.align(text_field, collapse_functions=[avg])
+             # load pickle file for unaligned acoustic and visual source
+-            pickle_filename = '/mnt/h/Demo2/MMRest/MMRest-main/MMRest/datasets/MOSEI/mosei_senti_data_noalign.pkl'
+-            csv_filename = '/mnt/h/Demo2/MMRest/MMRest-main/MMRest/datasets/MOSEI/MOSEI-label.csv'
++            pickle_filename = os.path.join(DATA_PATH, 'mosei_senti_data_noalign.pkl')
++            csv_filename = os.path.join(DATA_PATH, 'MOSEI-label.csv')
+ 
+             with open(pickle_filename, 'rb') as f:
+                 d = pickle.load(f)
+--- official/MMRest/src/data_loader.py
++++ src/data_loader.py
+@@ -11,7 +11,8 @@
+ 
+ from create_dataset import MOSI, MOSEI, PAD, UNK
+ # MODEL_PATH = 'src/bert/'
+-MODEL_PATH = ('/mnt/g/Pretrained Model/bert-base-uncased')  # 英文模型
++from pathlib import Path
++MODEL_PATH = str(Path(__file__).resolve().parents[1] / 'pretrained' / 'bert-base-uncased')
+ bert_tokenizer = BertTokenizer.from_pretrained(pretrained_model_name_or_path=MODEL_PATH,do_lower_case=True)
+ 
+ 
+--- official/MMRest/src/modules/encoders.py
++++ src/modules/encoders.py
+@@ -7,7 +7,8 @@
+ from transformers import BertModel, BertConfig, BertTokenizer
+ import numpy as np
+ 
+-MODEL_PATH = '/mnt/g/Pretrained Model/bert-base-uncased' 
++from pathlib import Path
++MODEL_PATH = str(Path(__file__).resolve().parents[2] / 'pretrained' / 'bert-base-uncased')
+ def add_noise(x, intens=1e-7):
+     return x + torch.rand(x.size()) * intens
+ 
+--- official/MMRest/src/solver.py
++++ src/solver.py
+@@ -161,6 +161,14 @@
+         )
+ 
+ 
++    def _format_cluster_variance_log(self, prefix='', empty_message=''):
++        # The public snapshot calls this method but does not define it.
++        # Report available cache size only; do not fabricate variance statistics.
++        count = getattr(self.c_sim_loss, '_cached_K', 0)
++        if count == 0:
++            return empty_message
++        return '{}K={} (variance statistics unavailable)'.format(prefix, count)
++
+     def _ensure_log_redirect(self):
+         if self._log_file is not None:
+             return
