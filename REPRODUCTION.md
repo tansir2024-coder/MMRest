@@ -12,7 +12,7 @@
 - `audit_official.py` 和 `audit_results.json`：离线参数计数与调用签名核查。用本机 PyTorch 2.3.0+cu121 的 meta device 构造非 BERT 模块，不下载权重、不分配大模型张量、不训练。
 - `SOURCE_MANIFEST.json`：20 个官方文件已逐个对照 GitHub tree 的 blob SHA1 验证一致，同时记录本地 SHA256；所有官方 Python 文件通过 AST 语法解析。实际调用原 argparse 定义已确认 `--v1 0.7` 报 invalid int value。
 
-以下源码位置均相对于 `official/MMRest/src/`。本次完成源码审计和参数核算；尚未安装复现环境、下载数据/BERT 权重或运行训练。
+以下源码位置均相对于 `official/MMRest/src/`。源码审计和参数核算已完成；随后已创建项目 `.venv` 并通过 CUDA 核心运算检查，详见 `ENVIRONMENT.md`。尚未下载数据/BERT 权重或运行完整训练。
 
 ## 关键疑点的结论
 
@@ -92,7 +92,7 @@
 - 混入 CUDA 10.2 和 12.4 包，以及大量 notebook、图像、病理等无关依赖。
 - torchvision 固定为 0.20.0，而 PyTorch 官方为 torch 2.4.1 提供的配套版本是 0.19.1；0.20.0 配套 torch 2.5.0。[官方安装版本表](https://pytorch.org/get-started/previous-versions/)
 
-根目录 `environment.repro.yml` 是据直接 import 精简的候选环境：保留主要数值库版本、修正 torchvision 配套、取消作者路径。尚未执行 conda 求解或完整安装，因此不是已验证的环境锁文件。transformers 的间接依赖由安装器解析；安装成功后应保存 pip freeze/conda list 和实际 CUDA 信息。
+根目录 `environment.repro.yml` 是据直接 import 精简的 Conda 候选环境：保留主要数值库版本、修正 torchvision 配套、取消作者路径。该 Conda 方案尚未执行求解或安装。本机实际已使用 uv/venv 安装同版本核心依赖，完整安装版本在 `requirements-lock.txt`，CUDA 检查结果在 `environment-check.json`。
 
 本机检查：Windows，RTX 3060 Ti 8GB，驱动 610.88；当前 shell 找不到 conda。系统 Python 3.11 中存在 torch 2.3.0+cu121，但没有 transformers，不是论文环境。论文硬件为 RTX 4070 Ti SUPER 16GB；表 4 的 4.4GB 是作者配置下的测量，不能保证当前未清理快照在 8GB 卡上有相同占用。
 
