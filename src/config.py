@@ -44,6 +44,8 @@ def get_args():
     parser = argparse.ArgumentParser(
         description='MOSI-and-MOSEI Sentiment Analysis')
     parser.add_argument('-f', default='', type=str)
+    parser.add_argument('--selection_rule', choices=['validation', 'official_joint'],
+                        default='validation', help='checkpoint selection protocol')
 
     # Tasks
     parser.add_argument('--dataset', type=str, default='mosi', choices=['mosi', 'mosei'],

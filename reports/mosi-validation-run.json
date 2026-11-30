@@ -1,0 +1,28 @@
+{
+  "train_batches": 588,
+  "eval_batches": 123,
+  "eval_with_metric_cache": 123,
+  "loader_passes": {
+    "train": 28,
+    "valid": 28,
+    "test": 1
+  },
+  "command_arguments": [
+    "src/main.py",
+    "--dataset",
+    "mosi",
+    "--batch_size",
+    "64",
+    "--num_epochs",
+    "200",
+    "--patience",
+    "10",
+    "--seed",
+    "1111",
+    "--selection_rule",
+    "validation"
+  ],
+  "status": "passed",
+  "seconds": 254.9050304889679,
+  "peak_cuda_allocated_mib": 4005.4658203125
+}

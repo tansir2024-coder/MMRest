@@ -56,4 +56,9 @@ with tempfile.TemporaryDirectory() as tmp:
     for k, v in fresh_metric.state_dict().items():
         torch.testing.assert_close(v, expected_metric[k], rtol=0, atol=0)
     assert fresh_metric._M_0 is fresh_metric.M_0
+    save_checkpoint(path, model, metric, argparse.Namespace(seed=1111), 1,
+                    main_opt, metric_opt, scheduler, {'rule': 'validation'}, None, None)
+    payload = restore_checkpoint(path, fresh_model, fresh_metric, torch.device('cpu'))
+    assert payload['reference_test_predictions'] is None
+    assert payload['reference_test_truths'] is None
 print('PASS: predictions, metrics, cluster cache, optimizer state and RNG restoration')

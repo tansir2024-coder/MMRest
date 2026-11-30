@@ -9,9 +9,10 @@ def parse(path):
     # PowerShell console redirection may use a BOM; training logs use UTF-8.
     raw = Path(path).read_bytes()
     text = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig')
-    epochs = [{'epoch': int(e), 'seconds': float(t), 'valid_mae': float(v), 'test_mae': float(x)}
+    epochs = [{'epoch': int(e), 'seconds': float(t), 'valid_mae': float(v),
+               'test_mae': float(x) if x else None}
               for e, t, v, x in re.findall(
-                  r'Epoch\s+(\d+) \| Time ([\d.]+) sec \| Valid Loss ([\d.]+) \| Test Loss ([\d.]+)', text)]
+                  r'Epoch\s+(\d+) \| Time ([\d.]+) sec \| Valid Loss ([\d.]+)(?: \| Test Loss ([\d.]+))?', text)]
     match = list(re.finditer(r'Best epoch: (\d+)', text))[-1]
     final = text[match.end():]
     metric_patterns = {'mae': r'MAE:\s+([\d.]+)', 'corr': r'Correlation Coefficient:\s+([\d.]+)',

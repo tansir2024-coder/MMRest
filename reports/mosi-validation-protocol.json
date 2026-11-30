@@ -1,0 +1,11 @@
+{
+  "status": "passed",
+  "epochs_completed": 28,
+  "selected_epoch": 18,
+  "test_loader_passes_during_run": 1,
+  "test_metrics_during_epochs": false,
+  "validation_curve_matches_previous_run_at_log_precision": true,
+  "log_precision_decimal_places": 4,
+  "reload_max_absolute_difference": 0.0,
+  "note": "The separate reload verification repeats inference only; it does not select a model."
+}

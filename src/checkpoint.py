@@ -30,8 +30,8 @@ def save_checkpoint(path, model, metric, args, epoch, optimizer_main,
         'scheduler': scheduler.state_dict(),
         'rng': {'python': random.getstate(), 'numpy': np.random.get_state(),
                 'torch': torch.get_rng_state(), 'cuda': torch.cuda.get_rng_state_all()},
-        'reference_test_predictions': predictions.detach().cpu(),
-        'reference_test_truths': truths.detach().cpu(),
+        'reference_test_predictions': None if predictions is None else predictions.detach().cpu(),
+        'reference_test_truths': None if truths is None else truths.detach().cpu(),
     }
     temporary = path.with_suffix(path.suffix + '.tmp')
     torch.save(payload, temporary)

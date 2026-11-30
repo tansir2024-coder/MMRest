@@ -1,0 +1,46 @@
+{
+  "parent_commit": "7077e9516f291f4ef58741c4e12bea2a870103f7",
+  "official_files_verified": 20,
+  "prior_artifacts_unchanged": {
+    "pre_trained_models/best_model.pt": true,
+    "runs/mosi-baseline-20261130-195900/best_model.pt": true,
+    "pre_trained_models/mosi_geometry_full.pt": true,
+    "runs/mosi-baseline-20261130-195900/training.log": true,
+    "runs/mosi-geometry/console.log": true
+  },
+  "source_sha256": {
+    "requirements-lock.txt": "2de863609cc19cd7c454716a425b49bc00b597eccef451588fabfa94b04d30d8",
+    "scripts/check_environment.py": "afb463f4370efbeae99151acd139a58d95edf3b47935fe0dc6739e0dd0f949ec",
+    "scripts/check_mosi_data.py": "4f5a5f4e1c4df94e28933fcf1e5ad97ae4f74ed4ccb7e077061abeb5fe579a2b",
+    "scripts/check_validation_run.py": "75df53ba3971c6955624ee5cc1ab42007826109f7dffa4fcad47691d79630d85",
+    "scripts/compare_mosi_runs.py": "b54908688c222bb74ec8a5760eca2e2b042c831d35d76b03a33b504dd5fcc281",
+    "scripts/run_geometry_experiment.py": "51db852144f3173c5a312dff36aa0af7c49667dacf37ac567be7499966e0fea1",
+    "scripts/run_official_smoke.py": "046ea3e569cd21ad431ca128cc3a21d3b8bde6a540a092ffe72c025187e942ed",
+    "scripts/test_checkpoint.py": "76ff02db88d3c726bd7bb8f5aaf4e46b5d6e2139446d56f7f91dcdc073f28a85",
+    "scripts/verify_geometry_checkpoint.py": "a1332123c9d85bdbaf0701da88525ab042f7ac064dc1eda16f6e9c566fd063aa",
+    "src/checkpoint.py": "1096fa741ac19136060f132267f3807018135a131a2709ed005dc83e677d811b",
+    "src/config.py": "9c3afcdad0c89bca4e583d11d7f09b65903a5dcb5850e3221c99512070b478a9",
+    "src/create_dataset.py": "203d17980e21d0957165e4f1201188a84629fb9650b996882be5872a2ce4693f",
+    "src/data_loader.py": "62b0380221df68202856e8e3761ba791ac02d4c02d8f331defad8fc65c386e7d",
+    "src/main.py": "e7cc98d9d564847b17b804f693604063a8164481f1012ba32fec710b840feba0",
+    "src/model.py": "14168589b95752d266eba163e5c9fcde0dfb82329fcc46eae9a6ab6cb6f66eb3",
+    "src/modules/encoders.py": "f1c5d42645a7d0ce1178bd7773181d871aca11ad80698fa7469dd6c9495a72b0",
+    "src/modules/multihead_attention.py": "1669f2f477d6b5fff23eec5a243ce53aeb601a8fcfe74142c07784a038e4e071",
+    "src/modules/position_embedding.py": "d07dd3425fec3cd5e8f16b8a2522b7e3290e0f1f2693e05beb2b39413223fe18",
+    "src/modules/transformer.py": "13dc40411668370a217febe00ac7b5d595637f5045e96bacda134b024f16db65",
+    "src/optimizers.py": "23d4163eb7f979c7cc275b7b7c2633ed80ac14d5a1fb0836ba7985287893c2b7",
+    "src/PyMMLCNLoss.py": "bdb8e76e900be53bafa4bd6c27bd46a000aca435c9a0b233be45dca86276779c",
+    "src/solver.py": "e2fbda1c13a6db3d9f642af7312a5fc9f915f465f1d1a171aa35fb8ae26e1af5",
+    "src/utils/__init__.py": "4e78eec1f24147b0c8825b531b571fd095e040aa12859f6ab8e18ff74cd05cba",
+    "src/utils/eval_metrics.py": "28af27f65bf00f3d6fd7cae3a9392b2fa5b1da50414a051b8f034b06517a98fa",
+    "src/utils/functions.py": "4137fe40b366942117626f4f81e8492a3b06a2def8f439c17ff3a23aef45d3eb",
+    "src/utils/tools.py": "a068c74e8dcb83f2e93e857896d0cc041a70880658e36090d6344f90c5c30402"
+  },
+  "artifact_sha256": {
+    "pre_trained_models/mosi_validation_full.pt": "757fdf20fa01d8c1ce5ecc5346088c57d79001bb9db0e6980fccedbe4e79b725",
+    "pre_trained_models/mosi_validation_full.test-predictions.pt": "9b78b57789cfe4940f1a6e3eb13a1702fbdeb14b0d0adb5a58fa603c803169fa",
+    "runs/mosi-validation/console.log": "98fd98f310f6fc0c4c103d18b3b0e4c631de0da82d92695cf7f503372613c134",
+    "runs/mosi-validation/reload-console.log": "7fc2bf65fdcd2519b6f0506e13dfe1401d48071fcb3c57bdbda876bcf50289e3",
+    "runs/mosi-validation/checkpoint-test.log": "241af864006b6495637786c18e3a0f9fc470835ddfd696c411a18ba2ca2c8014"
+  }
+}

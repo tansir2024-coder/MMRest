@@ -4,12 +4,12 @@
 
 ## 当前状态
 
-已完成环境、MOSI/BERT 数据准备和保留官方逻辑的完整 MOSI 基线训练。当前 `src/` 已进一步修复验证/测试的几何模块传参，并保存网络、度量矩阵和聚类缓存。对照实验见 [几何分支修复实验](GEOMETRY_EXPERIMENT.md)，此前的一轮运行验证见 [官方运行验证](OFFICIAL_SMOKE.md)。保留的算法和评估差异见 [复现说明](REPRODUCTION.md)。环境与数据使用方法分别见 [环境说明](ENVIRONMENT.md)、[数据准备](DATA.md)。
+已完成环境、MOSI/BERT 数据准备、官方逻辑基线和几何评估修复实验。当前 `src/` 默认仅按验证 MAE 选模，早停后恢复完整状态并评估一次测试集，见 [验证集选模实验](VALIDATION_EXPERIMENT.md)。此前结果见 [几何分支修复实验](GEOMETRY_EXPERIMENT.md)和[官方运行验证](OFFICIAL_SMOKE.md)。保留的算法差异见 [复现说明](REPRODUCTION.md)。环境与数据使用方法分别见 [环境说明](ENVIRONMENT.md)、[数据准备](DATA.md)。
 
 ## 项目文件
 
 - `official/`：官方提交 `f83742052509769d488b5a204003a53cf1e60967` 的原始源码快照。
-- `src/`：适配本地路径、补齐日志方法、修复评估传参和 checkpoint 的运行副本。
+- `src/`：适配本地路径、补齐日志方法、修复评估传参和 checkpoint，并默认仅按验证集选模的运行副本。
 - `SOURCE_MANIFEST.json`：源码文件校验值和来源信息。
 - `REPRODUCTION.md`：论文与代码对照、运行问题、数据要求、训练配置及验收步骤。
 - `environment.repro.yml`：待安装验证的精简环境配置。

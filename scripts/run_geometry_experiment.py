@@ -1,5 +1,6 @@
-"""Full MOSI run with observation only; keep official training/selection defaults."""
+"""Observe a full MOSI run under an explicitly selected evaluation protocol."""
 import json
+import argparse
 import os
 import runpy
 import sys
@@ -7,15 +8,40 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument('--selection-rule', choices=['official_joint', 'validation'], default='official_joint')
+options = parser.parse_args()
 os.chdir(ROOT)
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
 sys.path.insert(0, str(ROOT / 'src'))
 import torch
 from model import MMRest
+import data_loader
 
-stats = {'train_batches': 0, 'eval_batches': 0, 'eval_with_metric_cache': 0}
+stats = {'train_batches': 0, 'eval_batches': 0, 'eval_with_metric_cache': 0,
+         'loader_passes': {'train': 0, 'valid': 0, 'test': 0}}
 forward = MMRest.forward
+get_loader = data_loader.get_loader
+
+
+class ObservedLoader:
+    def __init__(self, loader, mode):
+        self.loader, self.mode = loader, mode
+
+    def __len__(self):
+        return len(self.loader)
+
+    def __iter__(self):
+        stats['loader_passes'][self.mode] += 1
+        return iter(self.loader)
+
+
+def observed_loader(hp, config, shuffle=True):
+    return ObservedLoader(get_loader(hp, config, shuffle), config.mode)
+
+
+data_loader.get_loader = observed_loader
 
 
 def observe(self, *args, **kwargs):
@@ -33,12 +59,16 @@ def observe(self, *args, **kwargs):
 
 MMRest.forward = observe
 sys.argv = ['src/main.py', '--dataset', 'mosi', '--batch_size', '64',
-            '--num_epochs', '200', '--patience', '10', '--seed', '1111']
+            '--num_epochs', '200', '--patience', '10', '--seed', '1111',
+            '--selection_rule', options.selection_rule]
 stats['command_arguments'] = sys.argv[:]
 started = time.time()
 torch.cuda.reset_peak_memory_stats()
 try:
     runpy.run_path(str(ROOT / 'src/main.py'), run_name='__main__')
+    if options.selection_rule == 'validation':
+        assert stats['loader_passes']['test'] == 1, 'Test set must be evaluated only once'
+    assert stats['eval_batches'] == stats['eval_with_metric_cache']
     stats['status'] = 'passed'
 except Exception as error:
     stats['status'] = 'failed'
@@ -47,7 +77,7 @@ except Exception as error:
 finally:
     stats['seconds'] = time.time() - started
     stats['peak_cuda_allocated_mib'] = torch.cuda.max_memory_allocated() / 2**20
-    out = ROOT / 'runs/mosi-geometry'
+    out = ROOT / ('runs/mosi-validation' if options.selection_rule == 'validation' else 'runs/mosi-geometry')
     out.mkdir(parents=True, exist_ok=True)
     (out / 'run.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
     print('[geometry experiment] ' + json.dumps(stats), flush=True)

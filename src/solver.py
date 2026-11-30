@@ -20,7 +20,7 @@ from utils.tools import *
 from model import MMRest
 from PyMMLCNLoss import PyMMLCNLoss
 from optimizers import PSDAdam
-from checkpoint import save_checkpoint
+from checkpoint import save_checkpoint, restore_checkpoint
 
 
 class ConsoleFileTee(io.TextIOBase):
@@ -344,6 +344,11 @@ class Solver(object):
             best_epoch = 0
             best_results = None
             best_truths = None
+            validation_only = self.hp.selection_rule == 'validation'
+            checkpoint_name = '{}_{}_full.pt'.format(
+                self.hp.dataset, 'validation' if validation_only else 'geometry')
+            checkpoint_path = Path(__file__).resolve().parents[1] / 'pre_trained_models' / checkpoint_name
+            print('Selection rule: {}'.format(self.hp.selection_rule))
             for epoch in range(1, self.hp.num_epochs + 1):
                 start = time.time()
                 train_loss = train(model, optimizer_main, criterion, epoch, 1)
@@ -351,21 +356,35 @@ class Solver(object):
                 if variance_line:
                     print(variance_line)
                 val_loss, _, _ = evaluate(model, criterion, epoch, test=False)
-                test_loss, results, truths = evaluate(model, criterion, epoch, test=True)
+                if validation_only:
+                    test_loss, results, truths = None, None, None
+                else:
+                    test_loss, results, truths = evaluate(model, criterion, epoch, test=True)
 
                 end = time.time()
                 duration = end - start
                 scheduler_main.step(val_loss)
 
                 print("-" * 50)
-                print('Epoch {:2d} | Time {:5.4f} sec | Valid Loss {:5.4f} | Test Loss {:5.4f}'.format(
-                    epoch, duration, val_loss, test_loss))
+                epoch_line = 'Epoch {:2d} | Time {:5.4f} sec | Valid Loss {:5.4f}'.format(
+                    epoch, duration, val_loss)
+                if test_loss is not None:
+                    epoch_line += ' | Test Loss {:5.4f}'.format(test_loss)
+                print(epoch_line)
                 print("-" * 50)
 
                 if val_loss < best_valid:
                     patience = self.hp.patience
                     best_valid = val_loss
-                    if self.hp.dataset == "ur_funny":
+                    if validation_only:
+                        best_epoch = epoch
+                        save_checkpoint(
+                            checkpoint_path, model, self.c_sim_loss, self.hp, epoch,
+                            self.optimizer_main, self.optimizer_metric, self.scheduler_main,
+                            {'best_valid': best_valid, 'patience': patience, 'rule': 'validation'},
+                            None, None)
+                        print('Saved validation-best checkpoint at {}'.format(checkpoint_path))
+                    elif self.hp.dataset == "ur_funny":
                         eval_humor(results, truths, True)
                     elif test_loss < best_mae:
                         best_epoch = epoch
@@ -380,7 +399,6 @@ class Solver(object):
 
                         best_results = results
                         best_truths = truths
-                        checkpoint_path = Path(__file__).resolve().parents[1] / 'pre_trained_models' / 'mosi_geometry_full.pt'
                         save_checkpoint(
                             checkpoint_path, model, self.c_sim_loss, self.hp, epoch,
                             self.optimizer_main, self.optimizer_metric, self.scheduler_main,
@@ -396,6 +414,17 @@ class Solver(object):
             torch.save(self.p_value, "mosi_mmrest_p_value.pth")
             torch.save(self.t_statistic, "mosi_mmrest_t_statistic.pth")
 
+            if validation_only:
+                if best_epoch == 0:
+                    raise RuntimeError('No finite validation-best checkpoint was saved')
+                restored = restore_checkpoint(checkpoint_path, model, self.c_sim_loss, self.device)
+                assert restored['epoch'] == best_epoch
+                del restored
+                _, best_results, best_truths = evaluate(model, criterion, best_epoch, test=True)
+                torch.save({'epoch': best_epoch, 'predictions': best_results.detach().cpu(),
+                            'truths': best_truths.detach().cpu()},
+                           checkpoint_path.with_suffix('.test-predictions.pt'))
+                print('Test evaluated once after restoring the validation-best checkpoint.')
             print(f'Best epoch: {best_epoch}')
             if best_results is not None:
                 if self.hp.dataset in ["mosei_senti", "mosei"]:
