@@ -1,0 +1,4 @@
+* text=auto
+*.pdf binary
+# Preserve the official snapshot byte-for-byte, including original line endings.
+official/** -text

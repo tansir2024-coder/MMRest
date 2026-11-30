@@ -1,0 +1,109 @@
+{
+  "repository": "https://github.com/hurriedpi/MMRest",
+  "commit": "f83742052509769d488b5a204003a53cf1e60967",
+  "download_method": "GitHub API zipball",
+  "verified_against": "GitHub recursive tree blob hashes",
+  "files": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "62a68a49ec18ddb2d67881f539f5b10fe3ea748d",
+      "sha256": "482b070e46d9a5f85e39188c0af078cf2337b9e058b48af8f80188d07b0dafbc"
+    },
+    {
+      "path": "MMRest/src/=2.6.0",
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "MMRest/src/PyMMLCNLoss.py",
+      "git_blob_sha1": "8e337817c8ee9c2cc16f45a1504cba7c089f75de",
+      "sha256": "bdb8e76e900be53bafa4bd6c27bd46a000aca435c9a0b233be45dca86276779c"
+    },
+    {
+      "path": "MMRest/src/config.py",
+      "git_blob_sha1": "192491973574ac1cbc8a23ba337c518c8057685f",
+      "sha256": "77875e942ae99b4248018c8ff238e6cf7c8427eb52f92264f1ab15990f5c1483"
+    },
+    {
+      "path": "MMRest/src/create_dataset.py",
+      "git_blob_sha1": "5cd0390148b643246b7e414434634868f0370f2c",
+      "sha256": "289f6985b41579735d12c2c366dc761b76b7504d7240d9365cd68e03495e5af5"
+    },
+    {
+      "path": "MMRest/src/data_loader.py",
+      "git_blob_sha1": "a5494ba24ef821a7e09bed738b99bdd4ac177cea",
+      "sha256": "cf3b147cdac7e7e6219f8dbe88fbbfa51fe0ed60fdf67b4c5ecaab3e2776f1ee"
+    },
+    {
+      "path": "MMRest/src/main.py",
+      "git_blob_sha1": "579f5e1589b0f10aa0a1739741a49a9a3351aa18",
+      "sha256": "e7cc98d9d564847b17b804f693604063a8164481f1012ba32fec710b840feba0"
+    },
+    {
+      "path": "MMRest/src/model.py",
+      "git_blob_sha1": "f2c147840fc9146c845ac671216a00a465d2a23c",
+      "sha256": "14168589b95752d266eba163e5c9fcde0dfb82329fcc46eae9a6ab6cb6f66eb3"
+    },
+    {
+      "path": "MMRest/src/modules/encoders.py",
+      "git_blob_sha1": "0763b14a7410ecad85550bbb4ddc52d98f520f6e",
+      "sha256": "fe87960317d2484d31a37e1b4a324b189b7e55bfb9d0e0e506eebf3eaceaba78"
+    },
+    {
+      "path": "MMRest/src/modules/multihead_attention.py",
+      "git_blob_sha1": "c875fc28f9484ea2400bb068f9932c6efd43be0a",
+      "sha256": "1669f2f477d6b5fff23eec5a243ce53aeb601a8fcfe74142c07784a038e4e071"
+    },
+    {
+      "path": "MMRest/src/modules/position_embedding.py",
+      "git_blob_sha1": "9e01ef838f022398802bc48db44e73b31ad87d4f",
+      "sha256": "d07dd3425fec3cd5e8f16b8a2522b7e3290e0f1f2693e05beb2b39413223fe18"
+    },
+    {
+      "path": "MMRest/src/modules/transformer.py",
+      "git_blob_sha1": "9d09edfbb7631a28df2a2c38ecf93b4cd2acaccb",
+      "sha256": "13dc40411668370a217febe00ac7b5d595637f5045e96bacda134b024f16db65"
+    },
+    {
+      "path": "MMRest/src/optimizers.py",
+      "git_blob_sha1": "1f85764d290dc22e13fc67679d73670fe16783eb",
+      "sha256": "23d4163eb7f979c7cc275b7b7c2633ed80ac14d5a1fb0836ba7985287893c2b7"
+    },
+    {
+      "path": "MMRest/src/solver.py",
+      "git_blob_sha1": "f1dceeae26e1d97a732103029e92defc7968302e",
+      "sha256": "3f82b50759fa7367de098be76711c62dee74a6a78b6cae8a7f3b101b2d9f3e2b"
+    },
+    {
+      "path": "MMRest/src/utils/__init__.py",
+      "git_blob_sha1": "0dc454503943e14bd30faab0467ea1d5abe4bb19",
+      "sha256": "4e78eec1f24147b0c8825b531b571fd095e040aa12859f6ab8e18ff74cd05cba"
+    },
+    {
+      "path": "MMRest/src/utils/eval_metrics.py",
+      "git_blob_sha1": "0027763d0b3fb8badac4e9eba9c013f2b6e5107a",
+      "sha256": "28af27f65bf00f3d6fd7cae3a9392b2fa5b1da50414a051b8f034b06517a98fa"
+    },
+    {
+      "path": "MMRest/src/utils/functions.py",
+      "git_blob_sha1": "caed7acf9ec85dfc125375726e8f0c80665069f3",
+      "sha256": "4137fe40b366942117626f4f81e8492a3b06a2def8f439c17ff3a23aef45d3eb"
+    },
+    {
+      "path": "MMRest/src/utils/tools.py",
+      "git_blob_sha1": "d89bbb0ea5c327fe963a470acdaaa5547f5ec7a3",
+      "sha256": "a068c74e8dcb83f2e93e857896d0cc041a70880658e36090d6344f90c5c30402"
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "39a24d9b806927892ae922dfa63cab4c7735f6f0",
+      "sha256": "ae82c4451b7f985a5ff94dbdaf05b96665daf81b7320599134d87702b013e3fc"
+    },
+    {
+      "path": "environment.yml",
+      "git_blob_sha1": "07d330ce3fa70aa5fccb09cb3a8c6e6eacb4c7cc",
+      "sha256": "27b6fb7dccac9cd66eff6813cb24a8652acc5d9ce16127854b7310c50f77e457"
+    }
+  ],
+  "supplement_sha256": "fbd6e80bb18d52b7f087f7f6b85ed4158255afa5268fb90ed94af292e317b5c8"
+}

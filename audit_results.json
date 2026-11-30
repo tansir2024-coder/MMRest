@@ -1,0 +1,43 @@
+{
+  "assumed_input_dimensions": {
+    "text": 768,
+    "vision": 20,
+    "audio": 5
+  },
+  "count_method": "Official non-BERT constructors on torch meta device; no training",
+  "registered_non_bert_parameters": 197569216,
+  "forward_used_non_bert_parameters": 372745,
+  "metric_parameters_k7_d64": 32768,
+  "module_parameter_counts": {
+    "text_enc": 0,
+    "visual_enc": 26176,
+    "acoustic_enc": 22336,
+    "fusion_prj": 82305,
+    "ta_clip": 106752,
+    "tv_clip": 106752,
+    "av_clip": 16640,
+    "mass_t_clip": 106752,
+    "mass_v_clip": 16640,
+    "mass_a_clip": 16640,
+    "mass_tav_clip": 16640,
+    "conv_tv": 53312,
+    "conv_av": 8256,
+    "conv_vt": 53312,
+    "conv_tav": 57408,
+    "conv_res": 102912,
+    "getresNet": 38450,
+    "getresNet2": 3250,
+    "getresNet3": 3250,
+    "getresNet4": 44850,
+    "tfn_tv": 65545472,
+    "tfn_ta": 65545472,
+    "tfn_av": 65545472,
+    "conv_tfn_t": 317,
+    "conv_tfn_v": 317,
+    "conv_tfn_a": 317,
+    "clus_text": 49216
+  },
+  "evaluation_last_positional_argument_binds_to": "y",
+  "missing_variance_logging_method": true,
+  "torch_used_for_audit": "2.3.0+cu121"
+}

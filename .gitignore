@@ -1,0 +1,40 @@
+# Temporary reading and download artifacts
+/tmp/
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datasets, pretrained weights, checkpoints and training outputs
+datasets/
+data/
+bert-base-uncased/
+pre_trained_models/
+checkpoints/
+logs/
+runs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.pkl
+
+# Local editor and OS artifacts
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
