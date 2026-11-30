@@ -20,6 +20,7 @@ from utils.tools import *
 from model import MMRest
 from PyMMLCNLoss import PyMMLCNLoss
 from optimizers import PSDAdam
+from checkpoint import save_checkpoint
 
 
 class ConsoleFileTee(io.TextIOBase):
@@ -320,7 +321,8 @@ class Solver(object):
                         batch_size = lengths.size(0)
 
                         preds, _, _, _ = model(
-                            text, vision, audio, vlens, alens, bert_sent, bert_sent_type, bert_sent_mask, self.c_sim_loss)
+                            text, vision, audio, vlens, alens, bert_sent, bert_sent_type,
+                            bert_sent_mask, c_sim_loss=self.c_sim_loss)
 
                         if self.hp.dataset in ['mosi', 'mosei', 'mosei_senti'] and test:
                             criterion = nn.L1Loss()
@@ -378,8 +380,14 @@ class Solver(object):
 
                         best_results = results
                         best_truths = truths
-                        print(f"Saved model at pre_trained_models/MM.pt!")
-                        save_model(self.hp, model)
+                        checkpoint_path = Path(__file__).resolve().parents[1] / 'pre_trained_models' / 'mosi_geometry_full.pt'
+                        save_checkpoint(
+                            checkpoint_path, model, self.c_sim_loss, self.hp, epoch,
+                            self.optimizer_main, self.optimizer_metric, self.scheduler_main,
+                            {'best_valid': best_valid, 'best_mae': best_mae,
+                             'patience': patience, 'rule': 'official_joint_validation_test'},
+                            results, truths)
+                        print('Saved full checkpoint at {}'.format(checkpoint_path))
                 else:
                     patience -= 1
                     if patience == 0:

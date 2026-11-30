@@ -1,0 +1,36 @@
+{
+  "baseline_commit": "33c71be1120d0c94c2c1f2e6f48594422fc1c67e",
+  "official_files_verified": 20,
+  "source_sha256": {
+    "src/checkpoint.py": "2ca84c437519f4a1e59f0af46c69dfc54471b902d14361fa85b70c1860fc8d6d",
+    "src/config.py": "debe009c19263fdd760a05efcef0a242adcc34d147a8f528b3f5e755f726d1cb",
+    "src/create_dataset.py": "203d17980e21d0957165e4f1201188a84629fb9650b996882be5872a2ce4693f",
+    "src/data_loader.py": "62b0380221df68202856e8e3761ba791ac02d4c02d8f331defad8fc65c386e7d",
+    "src/main.py": "e7cc98d9d564847b17b804f693604063a8164481f1012ba32fec710b840feba0",
+    "src/model.py": "14168589b95752d266eba163e5c9fcde0dfb82329fcc46eae9a6ab6cb6f66eb3",
+    "src/optimizers.py": "23d4163eb7f979c7cc275b7b7c2633ed80ac14d5a1fb0836ba7985287893c2b7",
+    "src/PyMMLCNLoss.py": "bdb8e76e900be53bafa4bd6c27bd46a000aca435c9a0b233be45dca86276779c",
+    "src/solver.py": "5283037af3a1e918c652970943d30c6223ebefba2e01b1d6b6e2befd6ea13dc1",
+    "src/modules/encoders.py": "f1c5d42645a7d0ce1178bd7773181d871aca11ad80698fa7469dd6c9495a72b0",
+    "src/modules/multihead_attention.py": "1669f2f477d6b5fff23eec5a243ce53aeb601a8fcfe74142c07784a038e4e071",
+    "src/modules/position_embedding.py": "d07dd3425fec3cd5e8f16b8a2522b7e3290e0f1f2693e05beb2b39413223fe18",
+    "src/modules/transformer.py": "13dc40411668370a217febe00ac7b5d595637f5045e96bacda134b024f16db65",
+    "src/utils/eval_metrics.py": "28af27f65bf00f3d6fd7cae3a9392b2fa5b1da50414a051b8f034b06517a98fa",
+    "src/utils/functions.py": "4137fe40b366942117626f4f81e8492a3b06a2def8f439c17ff3a23aef45d3eb",
+    "src/utils/tools.py": "a068c74e8dcb83f2e93e857896d0cc041a70880658e36090d6344f90c5c30402",
+    "src/utils/__init__.py": "4e78eec1f24147b0c8825b531b571fd095e040aa12859f6ab8e18ff74cd05cba",
+    "scripts/run_geometry_experiment.py": "ad06d9599a4a89081fa16505d28fcdc91eeb4fb5fc462b49ad274adf9449c0e9",
+    "scripts/verify_geometry_checkpoint.py": "96e7f861a202ede9ecabdd6203b97a4bdad8c55c3ebc967ad94abe78650411bc",
+    "scripts/test_checkpoint.py": "e621a3b13e1c6a15bc4ea6fd6d58bb02beeb15af846954e7f20846661f118ba3",
+    "scripts/compare_mosi_runs.py": "930210296ccd6f23ed62b49ef36e1901e35ed1c1ba42ea29af257165c1eda0e7",
+    "requirements-lock.txt": "2de863609cc19cd7c454716a425b49bc00b597eccef451588fabfa94b04d30d8"
+  },
+  "artifact_sha256": {
+    "pre_trained_models/best_model.pt": "3744ebb8e52163b9f4f99a697af1c508e3bc8623d1ee3f9ff1dbdc096305ee30",
+    "runs/mosi-baseline-20261130-195900/best_model.pt": "3744ebb8e52163b9f4f99a697af1c508e3bc8623d1ee3f9ff1dbdc096305ee30",
+    "pre_trained_models/mosi_geometry_full.pt": "ee67099d59a8949da90917b6d121682a154d2140c8fa3ac642b3775888b83a88",
+    "runs/mosi-baseline-20261130-195900/training.log": "2db87f87868964f4131dade1f799034453f1f8cb58ecf611b9f263ccfc551148",
+    "runs/mosi-geometry/console.log": "5c0b93932706f5b6b0061f08410f878b594515776ed27048f274d65ac52a61dd"
+  },
+  "note": "Restore-only alias correction added after training; save and forward behavior unchanged."
+}

@@ -1,0 +1,21 @@
+{
+  "train_batches": 588,
+  "eval_batches": 420,
+  "eval_with_metric_cache": 420,
+  "command_arguments": [
+    "src/main.py",
+    "--dataset",
+    "mosi",
+    "--batch_size",
+    "64",
+    "--num_epochs",
+    "200",
+    "--patience",
+    "10",
+    "--seed",
+    "1111"
+  ],
+  "status": "passed",
+  "seconds": 372.6900680065155,
+  "peak_cuda_allocated_mib": 4005.4658203125
+}

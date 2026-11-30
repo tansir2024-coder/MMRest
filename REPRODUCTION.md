@@ -1,6 +1,6 @@
 # MMRest 复现准备与官方实现核查
 
-核查日期：2026-11-30。当前官方快照不能直接作为已验证的论文复现版本：存在确定的运行阻断、训练和评估分支不一致，以及论文与代码的算法差异。后续已在 `src/` 工作副本中仅适配路径、补齐缺失日志方法，完成一轮全量 MOSI 训练/验证/测试，见 `OFFICIAL_SMOKE.md`。以下关于官方源码的审计结论仍指未修改的 `official/` 快照。
+核查日期：2026-11-30。当前官方快照不能直接作为已验证的论文复现版本：存在确定的运行阻断、训练和评估分支不一致，以及论文与代码的算法差异。后续已完成路径和日志适配、官方逻辑 MOSI 完整训练；当前工作副本又修复了评估传参并补齐 checkpoint，详见 [几何分支修复实验](GEOMETRY_EXPERIMENT.md)。以下关于官方源码的审计结论仍指未修改的 `official/` 快照。
 
 ## 来源和本地文件
 
@@ -12,7 +12,7 @@
 - `audit_official.py` 和 `audit_results.json`：离线参数计数与调用签名核查。用本机 PyTorch 2.3.0+cu121 的 meta device 构造非 BERT 模块，不下载权重、不分配大模型张量、不训练。
 - `SOURCE_MANIFEST.json`：20 个官方文件已逐个对照 GitHub tree 的 blob SHA1 验证一致，同时记录本地 SHA256；所有官方 Python 文件通过 AST 语法解析。实际调用原 argparse 定义已确认 `--v1 0.7` 报 invalid int value。
 
-以下源码位置均相对于 `official/MMRest/src/`。源码审计和参数核算已完成；随后已创建项目 `.venv` 并通过 CUDA 核心运算检查，详见 `ENVIRONMENT.md`。MOSI 数据和 BERT 权重已下载并通过检查，详见 `DATA.md`；MOSEI 尚未下载，尚未运行完整训练。
+以下源码位置均相对于 `official/MMRest/src/`。源码审计和参数核算已完成；随后已创建项目 `.venv` 并通过 CUDA 核心运算检查，详见 `ENVIRONMENT.md`。MOSI 数据和 BERT 权重已下载并通过检查，详见 `DATA.md`；MOSEI 尚未下载，也未训练。
 
 ## 关键疑点的结论
 
