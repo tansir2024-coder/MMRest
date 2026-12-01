@@ -1,4 +1,4 @@
-"""Run the locally adapted official main with observational batch/metric hooks."""
+"""Historical observer, now running current source; not an untouched official baseline."""
 import json
 import os
 import runpy
@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
+out = ROOT / 'runs' / ('observed-smoke-' + str(time.time_ns()))
 sys.path.insert(0, str(ROOT / 'src'))
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
@@ -71,7 +72,7 @@ PyMMLCNLoss.forward = observe_metric
 torch.optim.Adam.step = observe_main_step
 PSDAdam.step = observe_metric_step
 torch.cuda.reset_peak_memory_stats()
-sys.argv = ['src/main.py', '--dataset', 'mosi', '--batch_size', '64', '--num_epochs', '1', '--seed', '1111']
+sys.argv = ['src/main.py', '--dataset', 'mosi', '--batch_size', '64', '--num_epochs', '1', '--seed', '1111', '--run_dir', str(out)]
 try:
     runpy.run_path(str(ROOT / 'src/main.py'), run_name='__main__')
     stats['status'] = 'passed'
@@ -83,7 +84,6 @@ finally:
     stats['elapsed_seconds'] = round(time.time() - started, 2)
     stats['peak_cuda_allocated_mib'] = round(torch.cuda.max_memory_allocated() / 2**20, 1)
     stats['peak_cuda_reserved_mib'] = round(torch.cuda.max_memory_reserved() / 2**20, 1)
-    out = ROOT / 'runs/official-smoke'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'latest.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
     print('[smoke] ' + json.dumps(stats), flush=True)

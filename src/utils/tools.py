@@ -1,6 +1,7 @@
 import torch
 import os
 import io
+import warnings
 
 
 def save_load_name(args, name=''):
@@ -12,7 +13,10 @@ def save_load_name(args, name=''):
     return name + '_' + args.model
 
 
-def save_model(args, model, name=''):
+def save_model(args, model, name='', allow_network_only=False):
+    if not allow_network_only:
+        raise ValueError('Network-only save omits MMC/cache; use checkpoint.save_checkpoint')
+    warnings.warn('Saving network weights only, not a complete MMRest checkpoint', RuntimeWarning)
     # name = save_load_name(args, name)
     name = 'best_model'
     if not os.path.exists('pre_trained_models'):
@@ -20,7 +24,10 @@ def save_model(args, model, name=''):
     torch.save(model.state_dict(), f'pre_trained_models/{name}.pt')
 
 
-def load_model(args, name=''):
+def load_model(args, name='', allow_network_only=False):
+    if not allow_network_only:
+        raise ValueError('Legacy file lacks MMC/cache/config; use checkpoint.restore_checkpoint for full inference')
+    warnings.warn('Loading network weights only; complete MMRest inference is unavailable', RuntimeWarning)
     # name = save_load_name(args, name)
     name = 'best_model'
     with open(f'pre_trained_models/{name}.pt', 'rb') as f:

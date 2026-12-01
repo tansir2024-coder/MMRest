@@ -168,6 +168,8 @@ def get_loader(hp, config, shuffle=True):
         batch_size=config.batch_size,
         shuffle=shuffle,   
         collate_fn=collate_fn,   
-        generator=torch.Generator(device='cuda'))  
+        generator=(torch.Generator(device='cuda').manual_seed(hp.seed + {'train': 0, 'valid': 1, 'test': 2}[config.mode])
+                   if getattr(hp, 'seed_protocol', 'legacy_torch') == 'complete'
+                   else torch.Generator(device='cuda')))
 
     return data_loader

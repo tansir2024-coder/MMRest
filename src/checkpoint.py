@@ -1,6 +1,7 @@
 """Complete MMRest snapshots, including the independent metric and cluster cache."""
 import os
 import random
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -8,20 +9,21 @@ import torch
 
 
 def save_checkpoint(path, model, metric, args, epoch, optimizer_main,
-                    optimizer_metric, scheduler, selection, predictions, truths):
+                    optimizer_metric, scheduler, selection, predictions, truths, loader_states=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = {
-        'format_version': 1,
+        'format_version': 2,
         'model': model.state_dict(),
         'metric': metric.state_dict(),
         'metric_config': {key: getattr(metric, key) for key in
                           ('v1', 'v2', 'alpha_', 'beta', 'max_clusters',
-                           'max_pairs_per_cluster', 'random_state', 'xi', 'triplet_rule')},
+                           'max_pairs_per_cluster', 'random_state', 'xi', 'triplet_rule', 'reduction')},
         'feature_dim': metric._feat_dim,
-        'clusters': {'centers': np.array(metric._cached_centers, copy=True),
-                     'count': metric._cached_K,
-                     'bins': list(metric._cached_centers_bins)},
+        'clusters': {'centers': np.array(getattr(metric, '_cached_centers', np.empty((0, metric._feat_dim))), copy=True),
+                     'count': getattr(metric, '_cached_K', 0),
+                     'bins': list(getattr(metric, '_cached_centers_bins', []))},
+        'loader_states': loader_states,
         'config': {key: value for key, value in vars(args).items() if key != 'word2id'},
         'epoch': epoch,
         'selection': selection,
@@ -42,11 +44,26 @@ def restore_checkpoint(path, model, metric, device, optimizer_main=None,
                        optimizer_metric=None, scheduler=None, restore_rng=False):
     # Only load trusted local training artifacts.
     payload = torch.load(path, map_location='cpu', weights_only=False)
-    if payload.get('format_version') != 1:
-        raise ValueError('Expected a complete MMRest checkpoint, not a legacy model-only file')
+    if payload.get('format_version') not in (1, 2):
+        raise ValueError('Legacy/model-only checkpoint: missing MMC matrices, centers, configuration and training state; cannot claim complete MMRest inference')
+    if payload['format_version'] == 1 and not payload.get('loader_states'):
+        warnings.warn('V1 full inference state loaded; DataLoader RNG states are absent, so epoch-boundary resume is unavailable.', RuntimeWarning)
+    missing = {'model', 'metric', 'metric_config', 'feature_dim', 'clusters', 'config'} - payload.keys()
+    if missing:
+        raise ValueError('Incomplete checkpoint, missing: {}'.format(sorted(missing)))
+    if not {'centers', 'count', 'bins'} <= payload['clusters'].keys():
+        raise ValueError('Incomplete cluster cache in checkpoint')
+    if payload['clusters']['count'] != len(payload['clusters']['centers']) or payload['clusters']['count'] != len(payload['clusters']['bins']):
+        raise ValueError('Inconsistent cluster cache')
     for key, value in payload['metric_config'].items():
         setattr(metric, key, value)
     metric.triplet_rule = payload['metric_config'].get('triplet_rule', 'cluster')
+    metric.reduction = payload['metric_config'].get('reduction', 'mean_n')
+    if hasattr(model, 'hp'):
+        for key, default in [('use_geometry', True), ('gamma', .05), ('projection', 'fig2')]:
+            setattr(model.hp, key, payload['config'].get(key, default))
+        if model.hp.use_geometry and payload['clusters']['count'] == 0:
+            raise ValueError('Geometry-enabled checkpoint has no inference centers; full inference is unavailable')
     metric._ensure_params(payload['feature_dim'], device)
     # Official forward registers this Parameter alias on its first call.
     # A fresh metric has not run forward yet, so create it before strict loading.

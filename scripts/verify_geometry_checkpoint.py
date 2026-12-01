@@ -3,6 +3,7 @@ import json
 import argparse
 import os
 import sys
+import itertools
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -31,6 +32,8 @@ metric_config = payload['metric_config']
 expected = payload['reference_test_predictions']
 truths = payload['reference_test_truths']
 epoch = payload['epoch']
+checkpoint_format = payload['format_version']
+resume_supported = bool(payload.get('loader_states'))
 selection = payload['selection']
 reference_in_checkpoint = expected is not None
 del payload
@@ -45,7 +48,12 @@ torch.cuda.manual_seed_all(args.seed)
 torch.set_default_tensor_type('torch.cuda.FloatTensor')
 torch.backends.cudnn.deterministic = True
 torch.backends.cudnn.benchmark = False
-loader = get_loader(args, get_config('mosi', 'test', args.batch_size), shuffle=False)
+test_config = get_config(args.dataset, 'test', args.batch_size)
+if checkpoint_format >= 2 and getattr(args, 'data_path', None):
+    test_config.dataset_dir = test_config.data_dir = Path(args.data_path).resolve() / args.dataset.upper()
+elif checkpoint_format == 1 and getattr(args, 'data_path', None):
+    print('V1 data_path was an inactive legacy argument; using the original local dataset mapping.')
+loader = get_loader(args, test_config, shuffle=False)
 model = MMRest(args).cuda().eval()
 metric = PyMMLCNLoss(**metric_config).cuda().eval()
 payload = restore_checkpoint(path, model, metric, torch.device('cuda:0'))
@@ -54,24 +62,41 @@ del payload
 outputs, labels = [], []
 first_difference = None
 with torch.no_grad():
-    for batch in loader:
+    for batch in itertools.islice(loader, getattr(args, 'max_eval_batches', 0) or len(loader)):
         text, vision, vlens, audio, alens, y, lengths, tokens, types, mask, ids = batch
         inputs = (text.cuda(), vision.cuda(), audio.cuda(), vlens, alens,
                   tokens.cuda(), types.cuda(), mask.cuda())
         preds = model(*inputs, c_sim_loss=metric)[0]
         if first_difference is None:
-            without = model(*inputs)[0]
-            first_difference = (preds - without).abs().mean().item()
+            enabled = getattr(model.hp, 'use_geometry', True)
+            model.hp.use_geometry = False
+            without = model(*inputs, c_sim_loss=metric)[0]
+            assert not model.geometry_executed
+            model.hp.use_geometry = True
+            with_geometry = model(*inputs, c_sim_loss=metric)[0]
+            if metric._cached_K > 0:
+                assert model.geometry_executed
+                torch.testing.assert_close(with_geometry, without + getattr(args, 'gamma', .05) * model.last_geometry_bias)
+            else:
+                assert not model.geometry_executed
+                torch.testing.assert_close(with_geometry, without, atol=0, rtol=0)
+            model.hp.use_geometry = enabled
+            torch.testing.assert_close(preds, with_geometry if enabled else without)
+            first_difference = (with_geometry - without).abs().mean().item()
         outputs.append(preds.cpu())
         labels.append(y.cpu())
 actual = torch.cat(outputs)
 actual_truths = torch.cat(labels)
 torch.testing.assert_close(actual_truths, truths, atol=0, rtol=0)
 torch.testing.assert_close(actual, expected, atol=1e-5, rtol=1e-5)
-assert first_difference > 0, 'Geometry did not change predictions'
+if metric._cached_K > 0 and getattr(args, 'gamma', .05) > 0:
+    assert first_difference > 0, 'Geometry did not change predictions'
 metrics = eval_mosi(actual, actual_truths)
 report = {'epoch': epoch, 'samples': len(actual),
+          'checkpoint_format': checkpoint_format, 'epoch_resume_state_present': resume_supported,
           'triplet_rule': metric.triplet_rule,
+          'use_geometry': getattr(args, 'use_geometry', True),
+          'geometry_toggle_identity_passed': True,
           'selection': selection, 'reference_in_checkpoint': reference_in_checkpoint,
           'max_absolute_reload_prediction_difference': (actual - expected).abs().max().item(),
           'first_batch_mean_absolute_geometry_effect': first_difference,

@@ -9,9 +9,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
-parser.add_argument('--selection-rule', choices=['official_joint', 'validation'], default='official_joint')
+parser.add_argument('--selection-rule', choices=['official_joint', 'validation'], default='validation')
 parser.add_argument('--triplet-rule', choices=['cluster', 'paper'], default='cluster')
 options = parser.parse_args()
+out = ROOT / 'runs' / ('observed-geometry-' + str(time.time_ns()))
 os.chdir(ROOT)
 os.environ['HF_HUB_OFFLINE'] = '1'
 os.environ['TRANSFORMERS_OFFLINE'] = '1'
@@ -77,7 +78,8 @@ def observe(self, *args, **kwargs):
 MMRest.forward = observe
 sys.argv = ['src/main.py', '--dataset', 'mosi', '--batch_size', '64',
             '--num_epochs', '200', '--patience', '10', '--seed', '1111',
-            '--selection_rule', options.selection_rule, '--triplet_rule', options.triplet_rule]
+            '--selection_rule', options.selection_rule, '--triplet_rule', options.triplet_rule,
+            '--seed_protocol', 'legacy_torch', '--run_dir', str(out)]
 stats['command_arguments'] = sys.argv[:]
 started = time.time()
 torch.cuda.reset_peak_memory_stats()
@@ -95,9 +97,6 @@ except Exception as error:
 finally:
     stats['seconds'] = time.time() - started
     stats['peak_cuda_allocated_mib'] = torch.cuda.max_memory_allocated() / 2**20
-    out = ROOT / ('runs/mosi-validation' if options.selection_rule == 'validation' else 'runs/mosi-geometry')
-    if options.triplet_rule == 'paper':
-        out = out.with_name(out.name + '-paper')
     out.mkdir(parents=True, exist_ok=True)
     (out / 'run.json').write_text(json.dumps(stats, indent=2), encoding='utf-8')
     print('[geometry experiment] ' + json.dumps(stats), flush=True)

@@ -10,6 +10,7 @@ from transformers import BertModel, BertConfig
 from modules.transformer import TransformerEncoder
 import torchvision
 from torchvision import models
+from geometry import project_bias
 
 
 
@@ -179,7 +180,9 @@ class MMRest(nn.Module):
 
 
         pred_from_geometry = None
-        if c_sim_loss is not None:
+        self.geometry_executed = False
+        self.last_geometry_bias = None
+        if getattr(self.hp, 'use_geometry', True) and c_sim_loss is not None:
             try:
                 # pdb.set_trace()
                 centers, M_0, Delta_M_list, K, bins, beta = c_sim_loss.get_current_clusters_info(c_fusion.device)
@@ -219,14 +222,7 @@ class MMRest(nn.Module):
 
                     u = c_fusion - c_near
                     v = c_second - c_near
-                    u_M0 = torch.matmul(u, M_0)
-                    num = (u_M0 * v).sum(dim=-1)
-                    v_M0 = torch.matmul(v, M_0)
-                    v_norm_sq = (v_M0 * v).sum(dim=-1)
-                    v_norm_sq = torch.nan_to_num(v_norm_sq).clamp_min(1e-12)
-                    den = torch.sqrt(v_norm_sq)
-                    r = torch.nan_to_num(num) / den
-                    r = torch.nan_to_num(r)
+                    r = project_bias(u, v, M_0, getattr(self.hp, 'projection', 'fig2'))
 
 
                     bin_to_mid = {
@@ -251,14 +247,18 @@ class MMRest(nn.Module):
                     
                     pred_from_geometry = (base_near + bias).unsqueeze(-1)
                     part1, part2, part3 = torch.chunk(pred_from_geometry, 3, dim=0)
+                    # Historical unused value: do not replace avg_r in the output
+                    # with this class-midpoint expression. Eq. (21)-(23) averages r.
                     avg_result = (part1 + part2 + part3) / 3
             except Exception as e:
-                print(f"警告: 几何预测失败，使用回退：{e}")
+                raise RuntimeError('Geometry failed; refusing silent base-only inference') from e
 
 
         if pred_from_geometry is not None:
             fusion, preds = self.fusion_prj(res_mm)
-            preds = 0.05 * avg_r + preds
+            self.geometry_executed = True
+            self.last_geometry_bias = avg_r.detach()
+            preds = getattr(self.hp, 'gamma', 0.05) * avg_r + preds
         else:
             fusion, preds = self.fusion_prj(res_mm)  # 32, 512, 1
 

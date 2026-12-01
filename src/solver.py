@@ -6,6 +6,9 @@ import sys
 import torch.optim as optim
 import numpy as np
 import time
+import itertools
+import shutil
+import hashlib
 import torch.nn.functional as F
 from torch.optim.lr_scheduler import ReduceLROnPlateau
 from pathlib import Path
@@ -21,6 +24,8 @@ from model import MMRest
 from PyMMLCNLoss import PyMMLCNLoss
 from optimizers import PSDAdam
 from checkpoint import save_checkpoint, restore_checkpoint
+from training_utils import average_accumulated_gradients
+from run_record import write_json
 
 
 class ConsoleFileTee(io.TextIOBase):
@@ -67,7 +72,10 @@ class Solver(object):
         self.p_value =[]
         self.t_statistic = []
         self.c_sim_loss = PyMMLCNLoss(v1=hp.v1, v2=hp.v2, xi=hp.xi, alpha_=hp.alpha_,
-                                    max_clusters=hp.k, triplet_rule=hp.triplet_rule)
+                                    max_clusters=hp.k, triplet_rule=hp.triplet_rule,
+                                    reduction=hp.mmc_reduction, random_state=hp.cluster_seed)
+        self.run_stats = dict(train_batches=0, valid_batches=0, test_batches=0,
+                              main_steps=0, metric_steps=0, train_geometry=0, eval_geometry=0)
         self.update_batch = hp.update_batch
 
         # initialize the model
@@ -88,7 +96,7 @@ class Solver(object):
         self.log_dir = Path(__file__).resolve().parent / 'logs'
         self.log_dir.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        self.log_path = self.log_dir / f"{self.hp.dataset}_{timestamp}.log"
+        self.log_path = Path(hp.run_dir) / 'training.log' if hp.run_dir else self.log_dir / f"{self.hp.dataset}_{timestamp}.log"
         self._original_stdout = sys.stdout
         self._original_stderr = sys.stderr
         self._log_file = None
@@ -215,11 +223,19 @@ class Solver(object):
             # entropy estimate interval
             mem_size = 1
 
+            def loader_states():
+                return {name: getattr(loader, 'loader', loader).generator.get_state()
+                        for name, loader in [('train', self.train_loader), ('valid', self.dev_loader), ('test', self.test_loader)]}
+
+            print('Resolved configuration:', {k: v for k, v in vars(self.hp).items() if k != 'word2id'})
+            print('Task reduction=mean; MMC reduction={}; eta={}; cache=previous training batch'.format(self.hp.mmc_reduction, self.hp.eta))
+            trace = []
+
             def train(model, optimizer, criterion, epochs, stage=1):
                 epoch_loss = 0
                 model.train()
                 self.c_sim_loss.train()
-                num_batches = self.hp.n_train // self.hp.batch_size
+                num_batches = min(len(self.train_loader), self.hp.max_train_batches or len(self.train_loader))
                 proc_loss, proc_size = 0, 0
                 nce_loss = 0.0
                 ba_loss = 0.0
@@ -227,12 +243,16 @@ class Solver(object):
 
                 left_batch = self.update_batch
                 optimizer_metric = self.optimizer_metric
+                window_samples = 0
+                seen_samples = 0
 
-                for i_batch, batch_data in enumerate(self.train_loader):
+                for i_batch, batch_data in enumerate(itertools.islice(self.train_loader, num_batches)):
                     text, visual, vlens, audio, alens, y, l, bert_sent, bert_sent_type, bert_sent_mask, ids = batch_data
-                    optimizer.zero_grad()
-                    if optimizer_metric is not None:
-                        optimizer_metric.zero_grad()
+                    if i_batch % self.update_batch == 0:
+                        optimizer.zero_grad()
+                        if optimizer_metric is not None:
+                            optimizer_metric.zero_grad()
+                        window_samples = 0
                     dd = torch.device("cuda:0")
                     # dd = torch.device("cuda:7")
                     with torch.cuda.device(0):
@@ -248,32 +268,47 @@ class Solver(object):
 
                     preds, clus_text, clus_visual, clus_acoustic = model(
                         text, visual, audio, vlens, alens,
-                        bert_sent, bert_sent_type, bert_sent_mask, y, self.c_sim_loss)
+                        bert_sent, bert_sent_type, bert_sent_mask, y=y, c_sim_loss=self.c_sim_loss)
+                    self.run_stats['train_batches'] += 1
+                    self.run_stats['train_geometry'] += int(model.geometry_executed)
                     feats_c = torch.cat([clus_text, clus_visual, clus_acoustic], dim=0)  # [3B, D]
                     labels_rep_c = y.repeat(3, 1).view(-1)  # [3B]
-                    loss_mmrest = self.c_sim_loss(feats_c, labels_rep_c)
+                    if self.hp.use_mmc:
+                        loss_mmrest = self.c_sim_loss(feats_c, labels_rep_c)
+                    elif self.hp.use_geometry:
+                        # Optional geometry-only variant: training labels update the cache,
+                        # but the MMC objective is not differentiated or added.
+                        with torch.no_grad():
+                            self.c_sim_loss(feats_c, labels_rep_c)
+                        loss_mmrest = feats_c.new_zeros(())
+                    else:
+                        loss_mmrest = feats_c.new_zeros(())
                     if stage == 1:
                         y_loss = criterion(preds, y)
 
-                        if self.hp.contrast:
-                            loss = y_loss + 0.01 * loss_mmrest
-                        else:
-                            loss = y_loss + 0.01 * loss_mmrest
-                        loss.backward()
+                        loss = y_loss + self.hp.eta * loss_mmrest
+                        if not torch.isfinite(loss):
+                            raise RuntimeError('Nonfinite training loss')
+                        (loss if self.update_batch == 1 else loss * batch_size).backward()
 
                     else:
                         raise ValueError('stage index can either be 0 or 1')
 
-                    left_batch -= 1
-                    if left_batch == 0:
-                        left_batch = self.update_batch
+                    window_samples += batch_size
+                    seen_samples += batch_size
+                    if (i_batch + 1) % self.update_batch == 0 or i_batch + 1 == num_batches:
+                        if self.update_batch > 1:
+                            # Sample-weighted mean of microbatch objectives, including tail.
+                            average_accumulated_gradients(itertools.chain(model.parameters(), self.c_sim_loss.parameters()), window_samples)
                         torch.nn.utils.clip_grad_norm_(
                             model.parameters(), self.hp.clip)
                         if optimizer_metric is not None:
                             torch.nn.utils.clip_grad_norm_(
                                 list(self.c_sim_loss.parameters()), self.hp.clip)
                             optimizer_metric.step()
+                            self.run_stats['metric_steps'] += int(self.hp.use_mmc or self.hp.use_geometry)
                         optimizer.step()
+                        self.run_stats['main_steps'] += 1
 
                     proc_loss += loss.item() * batch_size
                     proc_size += batch_size
@@ -293,7 +328,7 @@ class Solver(object):
                         ba_loss = 0.0
                         start_time = time.time()
 
-                return epoch_loss / self.hp.n_train
+                return epoch_loss / seen_samples
 
             def evaluate(model, criterion, epochs, test=False):
                 model.eval()
@@ -303,9 +338,14 @@ class Solver(object):
 
                 results = []
                 truths = []
+                seen_samples = 0
+                cache_before = (getattr(self.c_sim_loss, '_cached_centers', None),
+                                list(getattr(self.c_sim_loss, '_cached_centers_bins', [])))
+                if cache_before[0] is not None:
+                    cache_before = (cache_before[0].copy(), cache_before[1])
 
                 with torch.no_grad():
-                    for batch in loader:
+                    for batch in itertools.islice(loader, self.hp.max_eval_batches or len(loader)):
                         text, vision, vlens, audio, alens, y, lengths, bert_sent, bert_sent_type, bert_sent_mask, ids = batch
                         dd = torch.device("cuda:0")
                         with torch.cuda.device(0):
@@ -324,16 +364,24 @@ class Solver(object):
                         preds, _, _, _ = model(
                             text, vision, audio, vlens, alens, bert_sent, bert_sent_type,
                             bert_sent_mask, c_sim_loss=self.c_sim_loss)
+                        self.run_stats['test_batches' if test else 'valid_batches'] += 1
+                        self.run_stats['eval_geometry'] += int(model.geometry_executed)
+                        if self.hp.use_geometry and getattr(self.c_sim_loss, '_cached_K', 0) > 0 and not model.geometry_executed:
+                            raise RuntimeError('Expected geometry branch was skipped')
 
                         if self.hp.dataset in ['mosi', 'mosei', 'mosei_senti'] and test:
                             criterion = nn.L1Loss()
 
                         total_loss += criterion(preds, y).item() * batch_size
+                        seen_samples += batch_size
 
                         results.append(preds)
                         truths.append(y)
 
-                avg_loss = total_loss / (self.hp.n_test if test else self.hp.n_valid)
+                if cache_before[0] is not None:
+                    np.testing.assert_array_equal(cache_before[0], self.c_sim_loss._cached_centers)
+                assert cache_before[1] == list(getattr(self.c_sim_loss, '_cached_centers_bins', []))
+                avg_loss = total_loss / seen_samples
 
                 results = torch.cat(results)
                 truths = torch.cat(truths)
@@ -351,9 +399,32 @@ class Solver(object):
             if self.hp.triplet_rule == 'paper':
                 checkpoint_name = checkpoint_name.replace('_full.pt', '_paper_full.pt')
             checkpoint_path = Path(__file__).resolve().parents[1] / 'pre_trained_models' / checkpoint_name
+            if self.hp.run_dir:
+                checkpoint_path = Path(self.hp.run_dir) / 'best.pt'
             print('Selection rule: {}'.format(self.hp.selection_rule))
             print('Triplet rule: {}'.format(self.hp.triplet_rule))
-            for epoch in range(1, self.hp.num_epochs + 1):
+            start_epoch = 1
+            if self.hp.resume:
+                if not validation_only:
+                    raise ValueError('Resume supports validation-only selection')
+                requested_config = vars(self.hp).copy()
+                resumed = restore_checkpoint(self.hp.resume, model, self.c_sim_loss, self.device,
+                                             self.optimizer_main, self.optimizer_metric, self.scheduler_main, restore_rng=True)
+                if not resumed.get('loader_states') or resumed['selection']['rule'] != 'validation':
+                    raise ValueError('Resume requires v2 loader RNG states and validation selection; old files are inference-only')
+                allowed_changes = {'run_dir', 'resume', 'num_epochs', 'word2id'}
+                changed = [k for k, v in resumed['config'].items() if k not in allowed_changes and requested_config.get(k) != v]
+                if changed:
+                    raise ValueError('Resume configuration differs: {}'.format(changed))
+                for name, loader in [('train', self.train_loader), ('valid', self.dev_loader), ('test', self.test_loader)]:
+                    getattr(loader, 'loader', loader).generator.set_state(resumed['loader_states'][name])
+                best_epoch = resumed['epoch']
+                start_epoch = best_epoch + 1
+                best_valid = resumed['selection']['best_valid']
+                patience = resumed['selection']['patience']
+                shutil.copy2(self.hp.resume, checkpoint_path)
+                del resumed
+            for epoch in range(start_epoch, self.hp.num_epochs + 1):
                 start = time.time()
                 train_loss = train(model, optimizer_main, criterion, epoch, 1)
                 variance_line = self._format_cluster_variance_log(prefix="    ", empty_message='    K=0 (no clusters cached)')
@@ -368,6 +439,18 @@ class Solver(object):
                 end = time.time()
                 duration = end - start
                 scheduler_main.step(val_loss)
+                trace_row = {'epoch': epoch, 'train_loss': train_loss, 'valid_mae': val_loss}
+                if self.hp.max_train_batches:
+                    digest = hashlib.sha256()
+                    for prefix, module in [('model', model), ('metric', self.c_sim_loss)]:
+                        for name, parameter in module.named_parameters():
+                            if parameter.grad is not None:
+                                digest.update((prefix + name).encode())
+                                digest.update(parameter.detach().cpu().numpy().tobytes())
+                    trace_row['active_parameter_sha256'] = digest.hexdigest()
+                trace.append(trace_row)
+                if self.hp.run_dir:
+                    write_json(Path(self.hp.run_dir) / 'epoch-trace.json', trace)
 
                 print("-" * 50)
                 epoch_line = 'Epoch {:2d} | Time {:5.4f} sec | Valid Loss {:5.4f}'.format(
@@ -386,7 +469,7 @@ class Solver(object):
                             checkpoint_path, model, self.c_sim_loss, self.hp, epoch,
                             self.optimizer_main, self.optimizer_metric, self.scheduler_main,
                             {'best_valid': best_valid, 'patience': patience, 'rule': 'validation'},
-                            None, None)
+                            None, None, loader_states=loader_states())
                         print('Saved validation-best checkpoint at {}'.format(checkpoint_path))
                     elif self.hp.dataset == "ur_funny":
                         eval_humor(results, truths, True)
@@ -408,15 +491,14 @@ class Solver(object):
                             self.optimizer_main, self.optimizer_metric, self.scheduler_main,
                             {'best_valid': best_valid, 'best_mae': best_mae,
                              'patience': patience, 'rule': 'official_joint_validation_test'},
-                            results, truths)
+                            results, truths, loader_states=loader_states())
                         print('Saved full checkpoint at {}'.format(checkpoint_path))
                 else:
                     patience -= 1
                     if patience == 0:
                         break
 
-            torch.save(self.p_value, "mosi_mmrest_p_value.pth")
-            torch.save(self.t_statistic, "mosi_mmrest_t_statistic.pth")
+            # Legacy empty significance-test arrays are not experiment results.
 
             if validation_only:
                 if best_epoch == 0:

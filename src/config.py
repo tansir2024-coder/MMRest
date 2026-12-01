@@ -30,11 +30,13 @@ activation_dict = {'elu': nn.ELU, "hardshrink": nn.Hardshrink, "hardtanh": nn.Ha
 
 output_dim_dict = {
     'mosi': 1,
+    'mosei': 1,
     'mosei_senti': 1,
 }
 
 criterion_dict = {
     'mosi': 'L1Loss',
+    'mosei': 'L1Loss',
     'iemocap': 'CrossEntropyLoss',
     'ur_funny': 'CrossEntropyLoss'
 }
@@ -48,11 +50,23 @@ def get_args():
                         default='validation', help='checkpoint selection protocol')
     parser.add_argument('--triplet_rule', choices=['cluster', 'paper'], default='cluster',
                         help='inter-cluster triplets: official assignments or paper sentiment labels')
+    parser.add_argument('--use_mmc', type=str2bool, default=None)
+    parser.add_argument('--use_geometry', type=str2bool, default=True)
+    parser.add_argument('--mmc_reduction', choices=['mean_n', 'sum'], default='mean_n')
+    parser.add_argument('--eta', type=float, default=0.01)
+    parser.add_argument('--gamma', type=float, default=0.05)
+    parser.add_argument('--projection', choices=['fig2', 'eq20'], default='fig2')
+    parser.add_argument('--cluster_seed', type=int, default=0)
+    parser.add_argument('--seed_protocol', choices=['complete', 'legacy_torch'], default='complete')
+    parser.add_argument('--run_dir', type=str, default=None)
+    parser.add_argument('--resume', type=str, default=None, help='resume a v2 validation-best checkpoint at an epoch boundary')
+    parser.add_argument('--max_train_batches', type=int, default=0, help='smoke only; 0 uses all batches')
+    parser.add_argument('--max_eval_batches', type=int, default=0, help='smoke only; 0 uses all batches')
 
     # Tasks
     parser.add_argument('--dataset', type=str, default='mosi', choices=['mosi', 'mosei'],
                         help='dataset to use (default: mosei)')
-    parser.add_argument('--data_path', type=str, default='datasets',
+    parser.add_argument('--data_path', type=str, default=None,
                         help='path for storing the dataset')
 
     # Dropouts
@@ -67,8 +81,8 @@ def get_args():
     # action=‘store_true’，
     parser.add_argument('--multiseed', action='store_true',
                         help='training using multiple seed')
-    parser.add_argument('--contrast', default=True,
-                        help='using contrast learning')
+    parser.add_argument('--contrast', type=str2bool, default=None,
+                        help='deprecated alias for use_mmc; does not control geometry')
     parser.add_argument('--add_va', default=True,
                         help='if add va MMILB module')
     parser.add_argument('--n_layer', type=int, default=1,
@@ -99,20 +113,20 @@ def get_args():
                         help='Activation layer type in all CPC modules')
 
     # MMRest settings
-    parser.add_argument('--k', type=int, default=7,
+    parser.add_argument('--k', type=int, default=None,
                         help='number of cluster centers (default: 7)')
-    parser.add_argument('--v1', type=int, default=0.8,
+    parser.add_argument('--v1', type=float, default=None,
                         help='weight for total_inter (default: 0.8)')
-    parser.add_argument('--v2', type=int, default=1.0,
+    parser.add_argument('--v2', type=float, default=None,
                         help='weight for Fibonacci (default: 1.0)')
-    parser.add_argument('--xi', type=int, default=3.0,
+    parser.add_argument('--xi', type=float, default=None,
                         help='weight for inter_margin (default: 3.0)')
-    parser.add_argument('--alpha_', type=int, default=1.0,
+    parser.add_argument('--alpha_', type=float, default=None,
                         help='weight for adaptive margin between cluster centers (default: 1.0)')
 
 
     # Training Setting
-    parser.add_argument('--batch_size', type=int, default=64, metavar='N',  
+    parser.add_argument('--batch_size', type=int, default=None, metavar='N',
                         help='batch size (mosi: 64, mosei: 128)')
     parser.add_argument('--clip', type=float, default=1.0,
                         help='gradient clip value (default: 0.8)')
@@ -185,6 +199,24 @@ def get_args():
     # self.attn_mask = hp.attn_mask
 
     args = parser.parse_args()
+    defaults = dict(zip(('k', 'v1', 'v2', 'xi', 'alpha_', 'batch_size'),
+                        (7, .8, 1., 3., 1., 64) if args.dataset == 'mosi' else (10, .7, .5, 70., .7, 128)))
+    for key, value in defaults.items():
+        if getattr(args, key) is None:
+            setattr(args, key, value)
+    if args.contrast is not None:
+        if args.use_mmc is not None and args.use_mmc != args.contrast:
+            parser.error('contrast conflicts with use_mmc')
+        print('Deprecated --contrast maps to --use_mmc only.')
+        args.use_mmc = args.contrast
+    if args.use_mmc is None:
+        args.use_mmc = True
+    if args.multiseed:
+        parser.error('Use scripts/run_mosi_matrix.py for multi-seed experiments')
+    if min(args.batch_size, args.update_batch, args.num_epochs, args.patience, args.k) < 1:
+        parser.error('batch_size, update_batch, epochs, patience and k must be positive')
+    if min(args.max_train_batches, args.max_eval_batches, args.eta, args.gamma) < 0:
+        parser.error('batch limits and loss/prediction weights must be nonnegative')
     return args
 
 

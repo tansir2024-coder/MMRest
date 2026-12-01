@@ -34,7 +34,7 @@ class PyMMLCNLoss(nn.Module):
 	def __init__(self, v1: float = 0.1, v2: float = 1.0, alpha_: float = 0.5, beta: float = 1e-2,
 				 max_clusters: int = 7, max_pairs_per_cluster: int = 4000,
 				 random_state: int = 0,
-				 xi: float = 1.0, triplet_rule: str = 'cluster'):
+				 xi: float = 1.0, triplet_rule: str = 'cluster', reduction: str = 'mean_n'):
 		super().__init__()
 		self.v1 = float(v1)
 		self.v2 = float(v2)
@@ -49,6 +49,9 @@ class PyMMLCNLoss(nn.Module):
 		if triplet_rule not in ('cluster', 'paper'):
 			raise ValueError('triplet_rule must be cluster or paper')
 		self.triplet_rule = triplet_rule
+		if reduction not in ('mean_n', 'sum'):
+			raise ValueError('reduction must be mean_n or sum')
+		self.reduction = reduction
 
 
 		self._inited = False
@@ -349,7 +352,7 @@ class PyMMLCNLoss(nn.Module):
 		total = total + frobenius_penalty
 
 
-		loss = total / max(1, N)
+		loss = total / max(1, N) if self.reduction == 'mean_n' else total
 		
 
 		self._cached_centers = C_use  

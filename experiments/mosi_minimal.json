@@ -1,0 +1,17 @@
+{
+  "seeds": [1111, 2222, 3333],
+  "base": {
+    "dataset": "mosi", "batch_size": 64, "num_epochs": 200, "patience": 10,
+    "selection_rule": "validation", "seed_protocol": "complete", "cluster_seed": 0,
+    "update_batch": 1, "triplet_rule": "cluster", "mmc_reduction": "mean_n",
+    "eta": 0.01, "gamma": 0.05, "projection": "fig2", "use_mmc": true, "use_geometry": true
+  },
+  "variants": {
+    "A": {"use_mmc": false, "use_geometry": false},
+    "B": {"use_mmc": true, "use_geometry": false},
+    "C": {"use_mmc": true, "use_geometry": true},
+    "C_paper": {"triplet_rule": "paper"},
+    "C_sum": {"mmc_reduction": "sum"},
+    "C_eq20": {"projection": "eq20"}
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "status": "prepared_not_executed",
+  "seeds": [
+    1111,
+    2222,
+    3333
+  ],
+  "smoke_only": false,
+  "config_source": "experiments/mosi_minimal.json",
+  "runs": [
+    {
+      "variant": "A",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "A",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "A",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "B",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "B",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "B",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_paper",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_paper",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_paper",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_sum",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_sum",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_sum",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_eq20",
+      "seed": 1111,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_eq20",
+      "seed": 2222,
+      "status": "pending",
+      "metrics": null
+    },
+    {
+      "variant": "C_eq20",
+      "seed": 3333,
+      "status": "pending",
+      "metrics": null
+    }
+  ],
+  "summary": {
+    "A": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    },
+    "B": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    },
+    "C": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    },
+    "C_paper": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    },
+    "C_sum": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    },
+    "C_eq20": {
+      "completed": 0,
+      "planned": 3,
+      "mean": null,
+      "std_sample_ddof1": null
+    }
+  }
+}
