@@ -69,6 +69,11 @@ def restore_checkpoint(path, model, metric, device, optimizer_main=None,
     # A fresh metric has not run forward yet, so create it before strict loading.
     if '_M_0' in payload['metric']:
         metric._M_0 = metric.M_0
+    elif hasattr(metric, '_M_0'):
+        # A never calls MMC.forward, so its original snapshot has no alias.
+        # A previous restore creates the alias; remove it before strict loading
+        # an alias-free snapshot again, then restore the alias below.
+        delattr(metric, '_M_0')
     metric.load_state_dict(payload['metric'])
     metric._cached_centers = payload['clusters']['centers'].copy()
     metric._cached_K = payload['clusters']['count']
