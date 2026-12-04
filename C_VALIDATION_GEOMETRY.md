@@ -1,5 +1,7 @@
 # C 固定模型验证集几何偏置诊断
 
+后续进展：同日已完成 [C_paper 正式三种子对照](TRIPLET_MULTISEED_RESULTS.md)。下文“不重训/未启动 C_paper”描述的是本诊断的执行范围。
+
 2026-12-04。对正式 C 的 seeds=1111/2222/3333 验证最优 checkpoint（epoch=16/17/17）分别评估完整 229 条验证样本。使用 eval、no_grad 和既定 gamma=.05，只切换 geometry 开关；不训练、不搜索 gamma、不读取测试集。未启动 C_paper。
 
 ## 固定模型的纯推理效果

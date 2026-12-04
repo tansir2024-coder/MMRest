@@ -4,9 +4,11 @@
 
 ## 当前状态
 
-已完成 [C 固定模型验证集偏置诊断](C_VALIDATION_GEOMETRY.md)：三个 checkpoint 在 gamma=.05 开/关时保持完整状态不变，平均 MAE 几乎不变；记录逐种子分类纠错、新增错误和方向分析，未启动新训练。
+2026-12-04 已完成 [C_paper 正式三种子对照](TRIPLET_MULTISEED_RESULTS.md)：仅改变三元组选择规则，三份完整 checkpoint 重载预测一致。平均 MAE/Acc-5/7 未改善，二分类指标有所提高；sum/eq20 正式变体仍未运行。
 
-2026-12-04 已完成 A/B/C 各三个种子的正式结果验收、九份完整 checkpoint 的全量独立重载，以及 A 组空中心/重复加载边界修复。详见 [正式结果与验证](MOSI_ABC_RESULTS.md)。公式变体的正式多种子实验仍未运行；此前工程配置与短程验证见 [工程验证与实验命令](ENGINEERING_VALIDATION.md)。
+已完成 [C 固定模型验证集偏置诊断](C_VALIDATION_GEOMETRY.md)：三个 checkpoint 在 gamma=.05 开/关时保持完整状态不变，平均 MAE 几乎不变；记录逐种子分类纠错、新增错误和方向分析，该诊断本身不训练。
+
+2026-12-04 已完成 A/B/C 各三个种子的正式结果验收、九份完整 checkpoint 的全量独立重载，以及 A 组空中心/重复加载边界修复。详见 [正式结果与验证](MOSI_ABC_RESULTS.md)。此前工程配置与短程验证见 [工程验证与实验命令](ENGINEERING_VALIDATION.md)。
 
 已完成[论文一致性核查](PAPER_CONSISTENCY.md)，随后按用户要求实现可切换的论文三元组定义，见[三元组对照实验](TRIPLET_EXPERIMENT.md)。仅验证集选模仍是本项目采用的协议；本次仅对照一个公式差异，不称为严格论文复现。
 
