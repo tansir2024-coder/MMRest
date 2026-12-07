@@ -223,6 +223,9 @@ class MMRest(nn.Module):
                     u = c_fusion - c_near
                     v = c_second - c_near
                     r = project_bias(u, v, M_0, getattr(self.hp, 'projection', 'fig2'))
+                    if K == 1 and getattr(c_sim_loss, 'gate_mode', 'none') != 'none':
+                        # Adaptive pruning can leave no second center/direction.
+                        r = torch.zeros_like(r)
 
 
                     bin_to_mid = {

@@ -1,0 +1,31 @@
+{
+  "epoch": 3,
+  "samples": 64,
+  "checkpoint_format": 3,
+  "epoch_resume_state_present": true,
+  "triplet_rule": "cluster",
+  "metric_type": "soft_prototypes",
+  "use_geometry": true,
+  "geometry_toggle_identity_passed": true,
+  "metric_inference_state_unchanged": true,
+  "selection": {
+    "best_valid": 0.737714946269989,
+    "patience": 10,
+    "rule": "validation"
+  },
+  "reference_in_checkpoint": false,
+  "max_absolute_reload_prediction_difference": 0.0,
+  "first_batch_mean_absolute_geometry_effect": 0.013810175471007824,
+  "metrics": {
+    "mae": 0.8888702988624573,
+    "corr": 0.8130405434273792,
+    "mult_a7": 0.328125,
+    "mult_a5": 0.421875,
+    "mult_a3": 0.765625,
+    "f1": 0.8275560224089636,
+    "f_score_non0": 0.8387096774193549,
+    "acc2": 0.828125,
+    "acc_2_non0": 0.8387096774193549
+  },
+  "status": "passed"
+}

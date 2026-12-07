@@ -1,0 +1,19 @@
+{
+  "seeds": [1111],
+  "base": {
+    "dataset": "mosi", "batch_size": 64, "num_epochs": 200, "patience": 10,
+    "selection_rule": "validation", "seed_protocol": "complete", "cluster_seed": 0,
+    "update_batch": 1, "triplet_rule": "cluster", "mmc_reduction": "mean_n",
+    "eta": 0.01, "gamma": 0.05, "projection": "fig2", "use_mmc": true,
+    "use_geometry": true, "k": 7, "cluster_mode": "soft_prototypes",
+    "prototype_temperature": 1.0, "prototype_semantic_weight": 1.0,
+    "prototype_compact_weight": 0.1, "prototype_warmup_epochs": 1,
+    "skip_test": true, "prototype_population_diagnostics": true,
+    "prototype_route_norm": "l2"
+  },
+  "variants": {
+    "H7": {"prototype_assignment": "hard"},
+    "S7": {"prototype_assignment": "soft"},
+    "D7": {"prototype_assignment": "detached_soft"}
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "status": "passed",
+  "scope": "fixed k=6 matched extension of the seed-1111 12-epoch pilot; validation only; exploratory",
+  "seed": 1111,
+  "train_samples": 1284,
+  "validation_samples": 229,
+  "same_warmup_exact": true,
+  "same_preinitialization_features_exact": true,
+  "same_k6_initial_centers_exact": true,
+  "k6_vs_k7_initial_centers_differ": true,
+  "source_changes_since_reused_controls": [
+    "src\\config.py",
+    "src\\solver.py"
+  ],
+  "source_change_scope": "optional final snapshot persistence and CLI; objective/model/optimizers unchanged",
+  "new_rows": {
+    "Fixed6S": {
+      "k": 6,
+      "assignment": "soft",
+      "best": {
+        "epoch": 10,
+        "selection": {
+          "best_valid": 0.7067380737529572,
+          "patience": 12,
+          "rule": "validation"
+        },
+        "format_version": 3,
+        "model_metric_sha256": "cb9fbca82a91e116f711023297d27daa76797807b76ce9326540398b3ffdcab9",
+        "full_optimizer_and_loader_state_present": true,
+        "validation_mae": 0.7067380737529572,
+        "acc5": 0.5458515283842795,
+        "acc7": 0.4585152838427948,
+        "max_prediction_difference": 0.0
+      },
+      "last": {
+        "epoch": 12,
+        "selection": {
+          "best_valid": 0.7067380737529572,
+          "best_epoch": 10,
+          "patience": 10,
+          "rule": "validation_last",
+          "last_valid": 0.7073510999762855
+        },
+        "format_version": 3,
+        "model_metric_sha256": "12a60928ca1e5f344a1ab626d2693bd3cccb1c94bb655ba5f8195e85216ec4f3",
+        "full_optimizer_and_loader_state_present": true,
+        "validation_mae": 0.7073510999762855,
+        "acc5": 0.5283842794759825,
+        "acc7": 0.4279475982532751,
+        "max_prediction_difference": 0.0
+      },
+      "best_and_last_parameters_equal": false,
+      "best_train_argmax_modality_predictability": 0.9818276220145379
+    },
+    "Fixed6D": {
+      "k": 6,
+      "assignment": "detached_soft",
+      "best": {
+        "epoch": 12,
+        "selection": {
+          "best_valid": 0.7017350131767806,
+          "patience": 12,
+          "rule": "validation"
+        },
+        "format_version": 3,
+        "model_metric_sha256": "fcc4f82172db2a5057243098b36e7d9a420fd8bdfaa010c87219cdfaaa1f4d9f",
+        "full_optimizer_and_loader_state_present": true,
+        "validation_mae": 0.7017350131767806,
+        "acc5": 0.5502183406113537,
+        "acc7": 0.45414847161572053,
+        "max_prediction_difference": 0.0
+      },
+      "last": {
+        "epoch": 12,
+        "selection": {
+          "best_valid": 0.7017350131767806,
+          "best_epoch": 12,
+          "patience": 12,
+          "rule": "validation_last",
+          "last_valid": 0.7017350131767806
+        },
+        "format_version": 3,
+        "model_metric_sha256": "fcc4f82172db2a5057243098b36e7d9a420fd8bdfaa010c87219cdfaaa1f4d9f",
+        "full_optimizer_and_loader_state_present": true,
+        "validation_mae": 0.7017350131767806,
+        "acc5": 0.5502183406113537,
+        "acc7": 0.45414847161572053,
+        "max_prediction_difference": 0.0
+      },
+      "best_and_last_parameters_equal": true,
+      "best_train_argmax_modality_predictability": 1.0
+    }
+  },
+  "reused_best_controls": {
+    "FixedS": {
+      "mae": 0.6907985007398514,
+      "epoch": 12,
+      "active_k": 7
+    },
+    "FixedD": {
+      "mae": 0.7071222095510324,
+      "epoch": 10,
+      "active_k": 7
+    },
+    "GateS": {
+      "mae": 0.7058070036521645,
+      "epoch": 12,
+      "active_k": 6
+    },
+    "GateD": {
+      "mae": 0.6958269390997408,
+      "epoch": 10,
+      "active_k": 7
+    },
+    "GateS0": {
+      "mae": 0.7014827035920589,
+      "epoch": 9,
+      "active_k": 7
+    },
+    "GateD0": {
+      "mae": 0.6871465244147454,
+      "epoch": 11,
+      "active_k": 7
+    }
+  },
+  "paired_best_validation_mae_differences": {
+    "Fixed6S_minus_Fixed7S": 0.01593957301310578,
+    "Fixed6D_minus_Fixed7D": -0.00538719637425189,
+    "GateS_minus_Fixed6S": -0.0009310701007926303
+  },
+  "test_batches": 0,
+  "limits": [
+    "single exploratory seed and 12 epochs",
+    "k=6 from-scratch initialization differs from k=7 candidate initialization",
+    "GateS is the reused selected model with 6 active slots; other gated best models have 7",
+    "validation selected results, not generalization evidence",
+    "last snapshots retain complete state but this trainer resumes only validation-best snapshots"
+  ]
+}

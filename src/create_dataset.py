@@ -50,6 +50,14 @@ class MOSI:
         DATA_PATH = str(config.dataset_dir)
         CACHE_PATH = DATA_PATH + '/embedding_and_mapping.pt'
 
+        if getattr(config, 'skip_test', False):
+            if config.mode not in ('train', 'valid'):
+                raise ValueError('Test access disabled')
+            name, filename = ('train', 'train.pkl') if config.mode == 'train' else ('dev', 'dev.pkl')
+            setattr(self, name, load_pickle(os.path.join(DATA_PATH, filename)))
+            self.pretrained_emb, self.word2id = None, None
+            return  # No fallback to the raw file containing all three splits.
+
         # If cached data if already exists
         try:
             self.train = load_pickle(DATA_PATH + '/train.pkl')

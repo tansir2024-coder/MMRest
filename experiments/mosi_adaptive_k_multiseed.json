@@ -1,0 +1,74 @@
+{
+  "scope": "paired 3-seed, 12-epoch validation study: exploratory 1111 reused, 4444/5555 new",
+  "seeds": [
+    1111,
+    4444,
+    5555
+  ],
+  "new_seeds": [
+    4444,
+    5555
+  ],
+  "base": {
+    "dataset": "mosi",
+    "batch_size": 64,
+    "num_epochs": 12,
+    "patience": 12,
+    "selection_rule": "validation",
+    "seed_protocol": "complete",
+    "cluster_seed": 0,
+    "update_batch": 1,
+    "triplet_rule": "cluster",
+    "mmc_reduction": "mean_n",
+    "eta": 0.01,
+    "gamma": 0.05,
+    "projection": "fig2",
+    "use_mmc": true,
+    "use_geometry": true,
+    "k": 6,
+    "cluster_mode": "soft_prototypes",
+    "prototype_temperature": 1.0,
+    "prototype_semantic_weight": 1.0,
+    "prototype_compact_weight": 0.1,
+    "prototype_warmup_epochs": 1,
+    "skip_test": true,
+    "prototype_population_diagnostics": true,
+    "prototype_route_norm": "none",
+    "prototype_gate_lr": 0.01,
+    "prototype_gate_start_epoch": 4,
+    "prototype_gate_ramp_epochs": 3,
+    "prototype_gate_threshold": 0.5,
+    "prototype_gate_initial_probability": 0.9,
+    "save_last_checkpoint": true
+  },
+  "variants": {
+    "Fixed7S": {
+      "k": 7,
+      "prototype_assignment": "soft",
+      "prototype_gate": "none"
+    },
+    "Fixed6S": {
+      "k": 6,
+      "prototype_assignment": "soft",
+      "prototype_gate": "none"
+    },
+    "GateS": {
+      "k": 7,
+      "prototype_assignment": "soft",
+      "prototype_gate": "sigmoid",
+      "prototype_gate_penalty": 0.02
+    }
+  },
+  "reuse_1111": {
+    "Fixed7S": "runs/adaptive-k-pilot-20261206/FixedS/1111",
+    "Fixed6S": "runs/fixed6-pilot-20261206/Fixed6S/1111",
+    "GateS": "runs/adaptive-k-pilot-20261206/GateS/1111"
+  },
+  "primary_contrast": "GateS minus Fixed6S best validation MAE; negative favors GateS",
+  "secondary_contrasts": [
+    "GateS minus Fixed7S",
+    "Fixed6S minus Fixed7S"
+  ],
+  "reporting": "new seeds separately and all three pooled; ddof=1; no significance claim",
+  "checkpoint_policy": "save and independently reload best and last for all new runs; do not reconstruct absent old last checkpoints"
+}

@@ -71,8 +71,8 @@ if __name__ == '__main__':
     print('Training data loaded!')
     valid_loader = get_loader(args, valid_config, shuffle=False)
     print('Validation data loaded!')
-    test_loader = get_loader(args, test_config, shuffle=False)
-    print('Test data loaded!')
+    test_loader = None if args.skip_test else get_loader(args, test_config, shuffle=False)
+    print('Test split disabled.' if args.skip_test else 'Test data loaded!')
     print('Finish loading the data....')
 
     # torch.autograd.set_detect_anomaly(True)
@@ -99,6 +99,7 @@ if __name__ == '__main__':
     solver.train_and_eval()
     write_json(Path(args.run_dir) / 'result.json', {
         'status': 'passed', 'seed': args.seed, 'metrics': solver.best_dict,
+        'metrics_split': 'validation' if args.skip_test else 'test',
         'smoke_only': bool(args.max_train_batches or args.max_eval_batches),
         'elapsed_seconds': time.time() - started,
         'peak_cuda_allocated_mib': torch.cuda.max_memory_allocated() / 2**20,

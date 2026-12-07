@@ -1,0 +1,9 @@
+{
+  "status": "superseded_not_comparable",
+  "run_directory": "runs/prototype-controls-20261206",
+  "reason": "H7 and S7 warmup feature hashes match, but K-means initialization center hashes do not. Stopped remaining jobs and reran all variants with single-thread initialization; no validation-based hyperparameter changes.",
+  "feature_sha256": "69ff77f06b914ea240f7c898bcb205a1411186a10eaff47ab58931bcbc10bcc9",
+  "H7_initial_centers_sha256": "3d25b72d713537c4e8c38b5ae2e70febb7d5c4690ac99d4389c9a8adb6b1ad25",
+  "S7_initial_centers_sha256": "0baf6050119490b6e07b0455306077dd9a7319d5db4979af262a83fc7da46b5f",
+  "replacement_directory": "runs/prototype-controls-deterministic-20261206"
+}

@@ -26,6 +26,8 @@ from optimizers import PSDAdam
 from checkpoint import save_checkpoint, restore_checkpoint
 from training_utils import average_accumulated_gradients
 from run_record import write_json
+from soft_prototypes import SoftPrototypeLoss, PrototypeOptimizer
+from prototype_diagnostics import summarize_memberships
 
 
 class ConsoleFileTee(io.TextIOBase):
@@ -74,6 +76,18 @@ class Solver(object):
         self.c_sim_loss = PyMMLCNLoss(v1=hp.v1, v2=hp.v2, xi=hp.xi, alpha_=hp.alpha_,
                                     max_clusters=hp.k, triplet_rule=hp.triplet_rule,
                                     reduction=hp.mmc_reduction, random_state=hp.cluster_seed)
+        self.soft_prototypes = getattr(hp, 'cluster_mode', 'kmeans') == 'soft_prototypes'
+        if self.soft_prototypes:
+            self.c_sim_loss = SoftPrototypeLoss(
+                v1=hp.v1, v2=hp.v2, xi=hp.xi, alpha_=hp.alpha_, max_clusters=hp.k,
+                random_state=hp.cluster_seed, temperature=hp.prototype_temperature,
+                semantic_weight=hp.prototype_semantic_weight, compact_weight=hp.prototype_compact_weight,
+                route_norm=getattr(hp, 'prototype_route_norm', 'none'),
+                assignment_mode=getattr(hp, 'prototype_assignment', 'soft'),
+                gate_mode=getattr(hp, 'prototype_gate', 'none'),
+                gate_penalty=getattr(hp, 'prototype_gate_penalty', .02),
+                gate_threshold=getattr(hp, 'prototype_gate_threshold', .5),
+                gate_initial_probability=getattr(hp, 'prototype_gate_initial_probability', .9))
         self.run_stats = dict(train_batches=0, valid_batches=0, test_batches=0,
                               main_steps=0, metric_steps=0, train_geometry=0, eval_geometry=0)
         self.update_batch = hp.update_batch
@@ -157,6 +171,10 @@ class Solver(object):
             raise ValueError('Unable to determine feature dimension for PyMMLCNLoss parameters.')
 
         self.c_sim_loss._ensure_params(feat_dim, self.device)
+        if self.soft_prototypes:
+            self.optimizer_metric = PrototypeOptimizer(self.c_sim_loss, self.hp.lr_main, self.hp.weight_decay_main,
+                                                       gate_lr=getattr(self.hp, 'prototype_gate_lr', .01))
+            return
 
         metric_params = [p for p in self.c_sim_loss.parameters() if p.requires_grad]
         if not metric_params:
@@ -172,12 +190,78 @@ class Solver(object):
 
 
     def _format_cluster_variance_log(self, prefix='', empty_message=''):
+        if self.soft_prototypes and hasattr(self.c_sim_loss, 'last_diagnostics'):
+            stats = self.c_sim_loss.last_diagnostics
+            return '{}K={} usage={:.2f} entropy={:.3f}'.format(
+                prefix, '{}/{}'.format(self.c_sim_loss._cached_K, self.hp.k),
+                stats['effective_usage'], stats['assignment_entropy'])
         # The public snapshot calls this method but does not define it.
         # Report available cache size only; do not fabricate variance statistics.
         count = getattr(self.c_sim_loss, '_cached_K', 0)
         if count == 0:
             return empty_message
         return '{}K={} (variance statistics unavailable)'.format(prefix, count)
+
+    @torch.no_grad()
+    def _initialize_prototypes(self):
+        # Use only the training loader, no geometry, and no batch-stat updates.
+        was_training = self.model.training
+        geometry = self.hp.use_geometry
+        generator = getattr(self.train_loader, 'loader', self.train_loader).generator
+        loader_rng = generator.get_state()
+        features, labels = [], []
+        try:
+            self.model.eval()
+            self.hp.use_geometry = False
+            batches = self.hp.max_train_batches or len(self.train_loader)
+            for batch in itertools.islice(self.train_loader, batches):
+                text, visual, vlens, audio, alens, y, lengths, tokens, types, mask, ids = batch
+                _, ct, cv, ca = self.model(text.to(self.device), visual.to(self.device), audio.to(self.device),
+                                         vlens, alens, tokens.to(self.device), types.to(self.device), mask.to(self.device))
+                features.append(torch.cat([ct, cv, ca]).detach())
+                labels.append(y.to(self.device).repeat(3, 1).reshape(-1))
+            self.c_sim_loss.initialize(torch.cat(features), torch.cat(labels))
+            if self.hp.run_dir:
+                write_json(Path(self.hp.run_dir) / 'prototype-initialization.json', {
+                    'feature_sha256': hashlib.sha256(torch.cat(features).cpu().numpy().tobytes()).hexdigest(),
+                    'centers_sha256': hashlib.sha256(self.c_sim_loss.centers.detach().cpu().numpy().tobytes()).hexdigest(),
+                    'train_modality_samples': sum(len(x) for x in features),
+                    'sentiments': self.c_sim_loss.sentiments.cpu().tolist()})
+            print('Initialized {} persistent prototypes from {} training features (L/V/A).'.format(
+                self.hp.k, sum(len(x) for x in features)))
+        finally:
+            self.hp.use_geometry = geometry
+            self.model.train(was_training)
+            generator.set_state(loader_rng)
+
+    @torch.no_grad()
+    def _prototype_population(self):
+        """Full training population at one fixed model state; restore loader RNG."""
+        mode = self.model.training
+        generator = getattr(self.train_loader, 'loader', self.train_loader).generator
+        rng = generator.get_state()
+        memberships, labels, modalities = [], [], []
+        try:
+            self.model.eval()
+            for batch in self.train_loader:
+                text, visual, vlens, audio, alens, y, lengths, tokens, types, mask, ids = batch
+                _, ct, cv, ca = self.model(text.to(self.device), visual.to(self.device), audio.to(self.device),
+                                         vlens, alens, tokens.to(self.device), types.to(self.device), mask.to(self.device))
+                q, _ = self.c_sim_loss.assignments(torch.cat([ct, cv, ca]))
+                memberships.append(q.cpu().numpy())
+                labels.append(np.tile(y.cpu().numpy().reshape(-1), 3))
+                modalities.append(np.repeat(np.arange(3), len(y)))
+            metric = self.c_sim_loss
+            result = summarize_memberships(np.concatenate(memberships), np.concatenate(labels),
+                                         np.concatenate(modalities), metric.routing_features(metric.centers).detach().cpu().numpy(),
+                                         float(metric.routing_scale), metric.sentiments.cpu().numpy())
+            if metric.gate_mode != 'none':
+                result['gates'] = metric.gate_diagnostics()
+                result['routing_policy'] = 'soft' if metric.training else 'thresholded'
+            return result
+        finally:
+            self.model.train(mode)
+            generator.set_state(rng)
 
     def _ensure_log_redirect(self):
         if self._log_file is not None:
@@ -225,10 +309,12 @@ class Solver(object):
 
             def loader_states():
                 return {name: getattr(loader, 'loader', loader).generator.get_state()
-                        for name, loader in [('train', self.train_loader), ('valid', self.dev_loader), ('test', self.test_loader)]}
+                        for name, loader in [('train', self.train_loader), ('valid', self.dev_loader), ('test', self.test_loader)] if loader is not None}
 
             print('Resolved configuration:', {k: v for k, v in vars(self.hp).items() if k != 'word2id'})
-            print('Task reduction=mean; MMC reduction={}; eta={}; cache=previous training batch'.format(self.hp.mmc_reduction, self.hp.eta))
+            print('Task reduction=mean; MMC reduction={}; eta={}; centers={}'.format(
+                'constraint_weight' if self.soft_prototypes else self.hp.mmc_reduction, self.hp.eta,
+                'persistent parameters' if self.soft_prototypes else 'previous training batch'))
             trace = []
 
             def train(model, optimizer, criterion, epochs, stage=1):
@@ -273,8 +359,12 @@ class Solver(object):
                     self.run_stats['train_geometry'] += int(model.geometry_executed)
                     feats_c = torch.cat([clus_text, clus_visual, clus_acoustic], dim=0)  # [3B, D]
                     labels_rep_c = y.repeat(3, 1).view(-1)  # [3B]
-                    if self.hp.use_mmc:
+                    if self.soft_prototypes and not bool(self.c_sim_loss.initialized):
+                        loss_mmrest = feats_c.new_zeros(())
+                    elif self.hp.use_mmc:
                         loss_mmrest = self.c_sim_loss(feats_c, labels_rep_c)
+                        if self.soft_prototypes and i_batch == 0:
+                            self.prototype_gradients = self.c_sim_loss.gradient_diagnostics(feats_c, labels_rep_c, self.hp.eta)
                     elif self.hp.use_geometry:
                         # Optional geometry-only variant: training labels update the cache,
                         # but the MMC objective is not differentiated or added.
@@ -285,6 +375,18 @@ class Solver(object):
                         loss_mmrest = feats_c.new_zeros(())
                     if stage == 1:
                         y_loss = criterion(preds, y)
+                        if self.soft_prototypes and bool(self.c_sim_loss.initialized) and i_batch == 0:
+                            targets = (clus_text, clus_visual, clus_acoustic, self.c_sim_loss.centers,
+                                       self.c_sim_loss.sentiment_logits, self.c_sim_loss.M_0, self.c_sim_loss.Delta_M)
+                            names = ('features', 'centers', 'sentiment_logits', 'M_0', 'Delta_M')
+                            if self.c_sim_loss.gate_mode != 'none':
+                                targets += (self.c_sim_loss.gate_logits,)
+                                names += ('gate_logits',)
+                            grads = torch.autograd.grad(y_loss, targets, retain_graph=True, allow_unused=True)
+                            norms = [0. if g is None else float(g.norm()) for g in grads]
+                            self.prototype_gradients['task'] = dict(zip(
+                                names,
+                                [sum(v * v for v in norms[:3]) ** .5] + norms[3:]))
 
                         loss = y_loss + self.hp.eta * loss_mmrest
                         if not torch.isfinite(loss):
@@ -306,7 +408,10 @@ class Solver(object):
                             torch.nn.utils.clip_grad_norm_(
                                 list(self.c_sim_loss.parameters()), self.hp.clip)
                             optimizer_metric.step()
-                            self.run_stats['metric_steps'] += int(self.hp.use_mmc or self.hp.use_geometry)
+                            self.run_stats['metric_steps'] += int((self.hp.use_mmc or self.hp.use_geometry) and
+                                (not self.soft_prototypes or bool(self.c_sim_loss.initialized)))
+                            if self.soft_prototypes:
+                                self.c_sim_loss.sync_cache()
                         optimizer.step()
                         self.run_stats['main_steps'] += 1
 
@@ -331,6 +436,8 @@ class Solver(object):
                 return epoch_loss / seen_samples
 
             def evaluate(model, criterion, epochs, test=False):
+                if test and getattr(self.hp, 'skip_test', False):
+                    raise RuntimeError('Test evaluation disabled for this diagnostic run')
                 model.eval()
                 self.c_sim_loss.eval()
                 loader = self.test_loader if test else self.dev_loader
@@ -411,26 +518,36 @@ class Solver(object):
                 resumed = restore_checkpoint(self.hp.resume, model, self.c_sim_loss, self.device,
                                              self.optimizer_main, self.optimizer_metric, self.scheduler_main, restore_rng=True)
                 if not resumed.get('loader_states') or resumed['selection']['rule'] != 'validation':
-                    raise ValueError('Resume requires v2 loader RNG states and validation selection; old files are inference-only')
-                allowed_changes = {'run_dir', 'resume', 'num_epochs', 'word2id'}
+                    raise ValueError('Resume requires a validation-best checkpoint with loader RNG states; last snapshots are inference-only in this trainer')
+                allowed_changes = {'run_dir', 'resume', 'num_epochs', 'word2id', 'save_last_checkpoint'}
                 changed = [k for k, v in resumed['config'].items() if k not in allowed_changes and requested_config.get(k) != v]
                 if changed:
                     raise ValueError('Resume configuration differs: {}'.format(changed))
                 for name, loader in [('train', self.train_loader), ('valid', self.dev_loader), ('test', self.test_loader)]:
-                    getattr(loader, 'loader', loader).generator.set_state(resumed['loader_states'][name])
+                    if loader is not None:
+                        getattr(loader, 'loader', loader).generator.set_state(resumed['loader_states'][name])
                 best_epoch = resumed['epoch']
                 start_epoch = best_epoch + 1
                 best_valid = resumed['selection']['best_valid']
                 patience = resumed['selection']['patience']
                 shutil.copy2(self.hp.resume, checkpoint_path)
                 del resumed
+            last_epoch = None
             for epoch in range(start_epoch, self.hp.num_epochs + 1):
                 start = time.time()
+                if self.soft_prototypes and epoch > self.hp.prototype_warmup_epochs and not bool(self.c_sim_loss.initialized):
+                    self._initialize_prototypes()
+                if self.soft_prototypes and self.c_sim_loss.gate_mode != 'none':
+                    strength = min(1., max(0., (epoch - self.hp.prototype_gate_start_epoch + 1)
+                                           / self.hp.prototype_gate_ramp_epochs))
+                    self.c_sim_loss.gate_strength.fill_(strength)
+                    self.c_sim_loss.sync_cache()
                 train_loss = train(model, optimizer_main, criterion, epoch, 1)
                 variance_line = self._format_cluster_variance_log(prefix="    ", empty_message='    K=0 (no clusters cached)')
                 if variance_line:
                     print(variance_line)
-                val_loss, _, _ = evaluate(model, criterion, epoch, test=False)
+                val_loss, valid_predictions, valid_truths = evaluate(model, criterion, epoch, test=False)
+                last_epoch = epoch
                 if validation_only:
                     test_loss, results, truths = None, None, None
                 else:
@@ -440,6 +557,12 @@ class Solver(object):
                 duration = end - start
                 scheduler_main.step(val_loss)
                 trace_row = {'epoch': epoch, 'train_loss': train_loss, 'valid_mae': val_loss}
+                if self.soft_prototypes:
+                    trace_row['prototype_initialized'] = bool(self.c_sim_loss.initialized)
+                    trace_row['prototype_last_train_batch'] = getattr(self.c_sim_loss, 'last_diagnostics', None)
+                    trace_row['prototype_first_train_batch_gradient_norms_eta_scaled'] = getattr(self, 'prototype_gradients', None)
+                    if bool(self.c_sim_loss.initialized) and getattr(self.hp, 'prototype_population_diagnostics', False):
+                        trace_row['prototype_full_train'] = self._prototype_population()
                 if self.hp.max_train_batches:
                     digest = hashlib.sha256()
                     for prefix, module in [('model', model), ('metric', self.c_sim_loss)]:
@@ -460,6 +583,9 @@ class Solver(object):
                 print(epoch_line)
                 print("-" * 50)
 
+                if self.soft_prototypes and not bool(self.c_sim_loss.initialized):
+                    print('Warmup epoch: validation logged; checkpoint selection starts after prototype initialization.')
+                    continue
                 if val_loss < best_valid:
                     patience = self.hp.patience
                     best_valid = val_loss
@@ -503,9 +629,39 @@ class Solver(object):
             if validation_only:
                 if best_epoch == 0:
                     raise RuntimeError('No finite validation-best checkpoint was saved')
+                if getattr(self.hp, 'save_last_checkpoint', False):
+                    if last_epoch is None:
+                        raise ValueError('Saving a last checkpoint requires at least one training epoch')
+                    last_path = Path(self.hp.run_dir) / 'last.pt'
+                    # Keep final state BEFORE restoring best. A distinct rule
+                    # prevents resume from silently treating last as best.
+                    save_checkpoint(
+                        last_path, model, self.c_sim_loss, self.hp, last_epoch,
+                        self.optimizer_main, self.optimizer_metric, self.scheduler_main,
+                        {'best_valid': best_valid, 'best_epoch': best_epoch, 'patience': patience,
+                         'rule': 'validation_last', 'last_valid': val_loss},
+                        None, None, loader_states=loader_states())
+                    torch.save({'epoch': last_epoch, 'predictions': valid_predictions.cpu(),
+                                'truths': valid_truths.cpu()}, last_path.with_suffix('.validation-predictions.pt'))
+                    write_json(Path(self.hp.run_dir) / 'last-checkpoint.json', {
+                        'epoch': last_epoch, 'best_epoch': best_epoch, 'last_valid_mae': val_loss,
+                        'best_valid_mae': best_valid, 'selection_rule': 'validation_last',
+                        'resume_supported_by_trainer': False})
+                    if 'prototype_full_train' in trace[-1]:
+                        write_json(Path(self.hp.run_dir) / 'last-prototype-population.json', trace[-1]['prototype_full_train'])
+                    print('Saved final-epoch state before restoring validation best: {}'.format(last_path))
                 restored = restore_checkpoint(checkpoint_path, model, self.c_sim_loss, self.device)
                 assert restored['epoch'] == best_epoch
                 del restored
+                if getattr(self.hp, 'skip_test', False):
+                    mae, preds, truths = evaluate(model, criterion, best_epoch, test=False)
+                    self.best_dict = {'mae': mae, 'best_epoch': best_epoch}
+                    torch.save({'epoch': best_epoch, 'predictions': preds.cpu(), 'truths': truths.cpu()},
+                               checkpoint_path.with_suffix('.validation-predictions.pt'))
+                    if self.soft_prototypes and getattr(self.hp, 'prototype_population_diagnostics', False):
+                        write_json(Path(self.hp.run_dir) / 'best-prototype-population.json', self._prototype_population())
+                    print('Restored validation-best model; test split was not loaded or evaluated.')
+                    return
                 _, best_results, best_truths = evaluate(model, criterion, best_epoch, test=True)
                 torch.save({'epoch': best_epoch, 'predictions': best_results.detach().cpu(),
                             'truths': best_truths.detach().cpu()},

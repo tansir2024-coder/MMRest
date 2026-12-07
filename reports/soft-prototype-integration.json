@@ -1,0 +1,231 @@
+{
+  "status": "passed",
+  "scope": "engineering_only_not_accuracy_evidence",
+  "run": "runs\\soft-prototype-integration-20261206",
+  "reload": "reports\\soft-prototype-reload.json",
+  "smoke_only": true,
+  "epochs": 3,
+  "stats": {
+    "train_batches": 63,
+    "valid_batches": 3,
+    "test_batches": 1,
+    "main_steps": 33,
+    "metric_steps": 22,
+    "train_geometry": 42,
+    "eval_geometry": 3
+  },
+  "max_reload_prediction_difference": 0.0,
+  "source_matches_training": {
+    "src\\checkpoint.py": true,
+    "src\\config.py": true,
+    "src\\create_dataset.py": true,
+    "src\\data_loader.py": true,
+    "src\\geometry.py": true,
+    "src\\main.py": true,
+    "src\\model.py": true,
+    "src\\optimizers.py": true,
+    "src\\PyMMLCNLoss.py": true,
+    "src\\run_record.py": true,
+    "src\\soft_prototypes.py": true,
+    "src\\solver.py": true,
+    "src\\training_utils.py": true,
+    "src\\modules\\encoders.py": true,
+    "src\\modules\\multihead_attention.py": true,
+    "src\\modules\\position_embedding.py": true,
+    "src\\modules\\transformer.py": true,
+    "src\\utils\\eval_metrics.py": true,
+    "src\\utils\\functions.py": true,
+    "src\\utils\\tools.py": true,
+    "src\\utils\\__init__.py": true
+  },
+  "last_train_batch": {
+    "terms": {
+      "intra": 7.584012508392334,
+      "inter": 3.9036953449249268,
+      "semantic": 0.8628753423690796,
+      "compact": 0.1174970269203186,
+      "regularizer": 0.9960072040557861
+    },
+    "occupancy": [
+      0.03550131618976593,
+      0.27800679206848145,
+      0.008942213840782642,
+      0.1853611171245575,
+      0.27645519375801086,
+      0.16233758628368378,
+      0.05339577794075012
+    ],
+    "assignment_entropy": 1.2168583869934082,
+    "effective_usage": 5.134690761566162,
+    "sentiments": [
+      -0.4923735558986664,
+      0.235609769821167,
+      -0.819463312625885,
+      1.2036371231079102,
+      0.23544085025787354,
+      1.7244772911071777,
+      -0.63120037317276
+    ],
+    "routing_scale": 0.14948967099189758,
+    "sentiment_bin_mass": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.12218418717384338,
+        0.3038315773010254,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.843564510345459,
+        2.4925169944763184,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.03373042866587639,
+        0.07357613742351532,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.5894621014595032,
+        1.6348711252212524,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8269076347351074,
+        2.4905545711517334,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.3855225145816803,
+        1.5625284910202026,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.19862854480743408,
+        0.44212082028388977,
+        0.0
+      ]
+    ],
+    "modality_mass_LVA": [
+      [
+        0.20838144421577454,
+        0.11270774155855179,
+        0.10492658615112305
+      ],
+      [
+        0.01998100057244301,
+        1.5500400066375732,
+        1.7660605907440186
+      ],
+      [
+        0.04003997892141342,
+        0.03249049186706543,
+        0.03477609530091286
+      ],
+      [
+        1.8995949029922485,
+        0.16059806942939758,
+        0.16414032876491547
+      ],
+      [
+        0.018393658101558685,
+        1.7648688554763794,
+        1.534199833869934
+      ],
+      [
+        1.6113901138305664,
+        0.1578865349292755,
+        0.17877443134784698
+      ],
+      [
+        0.2022189050912857,
+        0.22140845656394958,
+        0.21712201833724976
+      ]
+    ]
+  },
+  "first_batch_gradients_last_epoch": {
+    "intra": {
+      "features": 0.002031155629083514,
+      "centers": 0.002008573617786169,
+      "sentiment_logits": 0.0,
+      "M_0": 0.0005688595701940358,
+      "Delta_M": 0.0004033885197713971
+    },
+    "inter": {
+      "features": 0.0014458582736551762,
+      "centers": 0.006953372620046139,
+      "sentiment_logits": 0.0,
+      "M_0": 0.006867891643196344,
+      "Delta_M": 0.00373887293972075
+    },
+    "semantic": {
+      "features": 8.245030767284334e-05,
+      "centers": 0.0003465537738520652,
+      "sentiment_logits": 0.001035184832289815,
+      "M_0": 0.0,
+      "Delta_M": 0.0
+    },
+    "compact": {
+      "features": 3.171156640746631e-05,
+      "centers": 0.00012015112588414922,
+      "sentiment_logits": 0.0,
+      "M_0": 0.0,
+      "Delta_M": 0.0
+    },
+    "regularizer": {
+      "features": 0.0,
+      "centers": 0.0,
+      "sentiment_logits": 0.0,
+      "M_0": 0.0024973175022751093,
+      "Delta_M": 0.0
+    },
+    "task": {
+      "features": 0.09681116962134168,
+      "centers": 0.005747830029577017,
+      "sentiment_logits": 0.0,
+      "M_0": 0.005832510069012642,
+      "Delta_M": 0.0
+    }
+  },
+  "resume": {
+    "status": "passed",
+    "first_epoch": 4,
+    "reinitialized": false,
+    "stats": {
+      "train_batches": 21,
+      "valid_batches": 1,
+      "test_batches": 1,
+      "main_steps": 11,
+      "metric_steps": 11,
+      "train_geometry": 21,
+      "eval_geometry": 2
+    }
+  }
+}

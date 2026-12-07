@@ -1,0 +1,514 @@
+{
+  "status": "passed",
+  "scope": "validation_only_multiseed",
+  "seeds": [
+    1111,
+    2222,
+    3333
+  ],
+  "selection_exploratory_seed": 1111,
+  "new_replication_seeds": [
+    2222,
+    3333
+  ],
+  "all_seeds_summary": {
+    "RawS": {
+      "mae": {
+        "values": [
+          0.6808928993071011,
+          0.6675281420545286,
+          0.6774897263039668
+        ],
+        "mean": 0.6753035892218655,
+        "std_sample_ddof1": 0.006945399960502694
+      },
+      "acc5": {
+        "values": [
+          0.5458515283842795,
+          0.5502183406113537,
+          0.5676855895196506
+        ],
+        "mean": 0.5545851528384279,
+        "std_sample_ddof1": 0.011553499174954528
+      },
+      "acc7": {
+        "values": [
+          0.4585152838427948,
+          0.4497816593886463,
+          0.48034934497816595
+        ],
+        "mean": 0.462882096069869,
+        "std_sample_ddof1": 0.01574476539503926
+      },
+      "argmax_modality_predictability": {
+        "values": [
+          0.9748182762201454,
+          0.9935098650051921,
+          0.9818276220145379
+        ],
+        "mean": 0.9833852544132918,
+        "std_sample_ddof1": 0.009442644589549958
+      },
+      "effective_usage": {
+        "values": [
+          4.932535090188572,
+          5.478620964240416,
+          5.611756415509562
+        ],
+        "mean": 5.3409708233128494,
+        "std_sample_ddof1": 0.35992509382611065
+      }
+    },
+    "RawD": {
+      "mae": {
+        "values": [
+          0.6888578864684792,
+          0.6710309698592107,
+          0.6765050981763149
+        ],
+        "mean": 0.6787979848346682,
+        "std_sample_ddof1": 0.009131962323043964
+      },
+      "acc5": {
+        "values": [
+          0.5720524017467249,
+          0.5807860262008734,
+          0.5327510917030568
+        ],
+        "mean": 0.5618631732168851,
+        "std_sample_ddof1": 0.025587184616079978
+      },
+      "acc7": {
+        "values": [
+          0.48034934497816595,
+          0.4978165938864629,
+          0.44541484716157204
+        ],
+        "mean": 0.4745269286754003,
+        "std_sample_ddof1": 0.02668166343496851
+      },
+      "argmax_modality_predictability": {
+        "values": [
+          1.0,
+          0.7814122533748702,
+          0.8992731048805815
+        ],
+        "mean": 0.8935617860851506,
+        "std_sample_ddof1": 0.10940573620907758
+      },
+      "effective_usage": {
+        "values": [
+          5.731060854995058,
+          4.5215688894250325,
+          5.712999000401146
+        ],
+        "mean": 5.321876248273745,
+        "std_sample_ddof1": 0.6931453376589897
+      }
+    },
+    "L2S": {
+      "mae": {
+        "values": [
+          0.6808558980970925,
+          0.669905640152344,
+          0.6713551733171055
+        ],
+        "mean": 0.674038903855514,
+        "std_sample_ddof1": 0.005948011807841465
+      },
+      "acc5": {
+        "values": [
+          0.5545851528384279,
+          0.5458515283842795,
+          0.5720524017467249
+        ],
+        "mean": 0.5574963609898108,
+        "std_sample_ddof1": 0.013340831717484233
+      },
+      "acc7": {
+        "values": [
+          0.44541484716157204,
+          0.4497816593886463,
+          0.48034934497816595
+        ],
+        "mean": 0.4585152838427948,
+        "std_sample_ddof1": 0.019034493203234394
+      },
+      "argmax_modality_predictability": {
+        "values": [
+          0.9898753894080997,
+          0.9862409138110073,
+          0.9569055036344756
+        ],
+        "mean": 0.9776739356178609,
+        "std_sample_ddof1": 0.018077560081571877
+      },
+      "effective_usage": {
+        "values": [
+          5.539670760535173,
+          5.6246980290756525,
+          5.524599757173692
+        ],
+        "mean": 5.562989515594839,
+        "std_sample_ddof1": 0.0539697995418664
+      }
+    },
+    "L2D": {
+      "mae": {
+        "values": [
+          0.6704652423941933,
+          0.6645545186434251,
+          0.6821732018712307
+        ],
+        "mean": 0.6723976543029496,
+        "std_sample_ddof1": 0.008966892522455428
+      },
+      "acc5": {
+        "values": [
+          0.5807860262008734,
+          0.5938864628820961,
+          0.5414847161572053
+        ],
+        "mean": 0.5720524017467249,
+        "std_sample_ddof1": 0.027270733617460255
+      },
+      "acc7": {
+        "values": [
+          0.49344978165938863,
+          0.5065502183406113,
+          0.4672489082969432
+        ],
+        "mean": 0.4890829694323144,
+        "std_sample_ddof1": 0.020011247576226368
+      },
+      "argmax_modality_predictability": {
+        "values": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "std_sample_ddof1": 0.0
+      },
+      "effective_usage": {
+        "values": [
+          6.240565408800584,
+          6.647652047131652,
+          6.447087055393491
+        ],
+        "mean": 6.445101503775242,
+        "std_sample_ddof1": 0.20355058238271906
+      }
+    }
+  },
+  "paired_mae_contrasts": {
+    "normalization_with_gradient": {
+      "values": [
+        -3.700121000860257e-05,
+        0.0023774980978154003,
+        -0.006134552986861275
+      ],
+      "mean": -0.0012646853663514923,
+      "std_sample_ddof1": 0.004386816580145317,
+      "definition": "L2S minus RawS",
+      "improved_seeds": 2,
+      "total_seeds": 3
+    },
+    "normalization_without_gradient": {
+      "values": [
+        -0.01839264407428598,
+        -0.006476451215785661,
+        0.0056681036949157715
+      ],
+      "mean": -0.006400330531718623,
+      "std_sample_ddof1": 0.012030554499780709,
+      "definition": "L2D minus RawD",
+      "improved_seeds": 2,
+      "total_seeds": 3
+    },
+    "gradient_in_raw_space": {
+      "values": [
+        -0.007964987161378168,
+        -0.0035028278046821404,
+        0.0009846281276518765
+      ],
+      "mean": -0.0034943956128028106,
+      "std_sample_ddof1": 0.004474813603023594,
+      "definition": "RawS minus RawD",
+      "improved_seeds": 2,
+      "total_seeds": 3
+    },
+    "gradient_in_l2_space": {
+      "values": [
+        0.01039065570289921,
+        0.005351121508918921,
+        -0.01081802855412517
+      ],
+      "mean": 0.0016412495525643205,
+      "std_sample_ddof1": 0.011080362558506295,
+      "definition": "L2S minus L2D",
+      "improved_seeds": 1,
+      "total_seeds": 3
+    },
+    "interaction": {
+      "values": [
+        0.018355642864277377,
+        0.008853949313601062,
+        -0.011802656681777046
+      ],
+      "mean": 0.005135645165367131,
+      "std_sample_ddof1": 0.015419147096433928,
+      "definition": "(L2S-L2D) minus (RawS-RawD)"
+    }
+  },
+  "new_seeds_only_mae_contrasts": {
+    "normalization_with_gradient": {
+      "values": [
+        0.0023774980978154003,
+        -0.006134552986861275
+      ],
+      "mean": -0.0018785274445229372,
+      "std_sample_ddof1": 0.0060189290437811845,
+      "definition": "L2S minus RawS",
+      "improved_seeds": 1,
+      "total_seeds": 2
+    },
+    "normalization_without_gradient": {
+      "values": [
+        -0.006476451215785661,
+        0.0056681036949157715
+      ],
+      "mean": -0.0004041737604349449,
+      "std_sample_ddof1": 0.00858749713184937,
+      "definition": "L2D minus RawD",
+      "improved_seeds": 1,
+      "total_seeds": 2
+    },
+    "gradient_in_raw_space": {
+      "values": [
+        -0.0035028278046821404,
+        0.0009846281276518765
+      ],
+      "mean": -0.001259099838515132,
+      "std_sample_ddof1": 0.0031731105200291845,
+      "definition": "RawS minus RawD",
+      "improved_seeds": 1,
+      "total_seeds": 2
+    },
+    "gradient_in_l2_space": {
+      "values": [
+        0.005351121508918921,
+        -0.01081802855412517
+      ],
+      "mean": -0.0027334535226031242,
+      "std_sample_ddof1": 0.01143331565560137,
+      "definition": "L2S minus L2D",
+      "improved_seeds": 1,
+      "total_seeds": 2
+    },
+    "interaction": {
+      "values": [
+        0.008853949313601062,
+        -0.011802656681777046
+      ],
+      "mean": -0.0014743536840879923,
+      "std_sample_ddof1": 0.014606426175630554,
+      "definition": "(L2S-L2D) minus (RawS-RawD)"
+    }
+  },
+  "rows": {
+    "RawS": {
+      "1111": {
+        "mae": 0.6808928993071011,
+        "acc5": 0.5458515283842795,
+        "acc7": 0.4585152838427948,
+        "best_epoch": 27,
+        "last_epoch": 37,
+        "argmax_modality_predictability": 0.9748182762201454,
+        "weighted_modality_predictability": 0.6239663703125454,
+        "effective_usage": 4.932535090188572,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-controls-deterministic-20261206\\S7\\1111",
+        "reused": true
+      },
+      "2222": {
+        "mae": 0.6675281420545286,
+        "acc5": 0.5502183406113537,
+        "acc7": 0.4497816593886463,
+        "best_epoch": 11,
+        "last_epoch": 21,
+        "argmax_modality_predictability": 0.9935098650051921,
+        "weighted_modality_predictability": 0.6156441631314823,
+        "effective_usage": 5.478620964240416,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\RawS\\2222",
+        "reused": false
+      },
+      "3333": {
+        "mae": 0.6774897263039668,
+        "acc5": 0.5676855895196506,
+        "acc7": 0.48034934497816595,
+        "best_epoch": 21,
+        "last_epoch": 31,
+        "argmax_modality_predictability": 0.9818276220145379,
+        "weighted_modality_predictability": 0.6099672902010806,
+        "effective_usage": 5.611756415509562,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\RawS\\3333",
+        "reused": false
+      }
+    },
+    "RawD": {
+      "1111": {
+        "mae": 0.6888578864684792,
+        "acc5": 0.5720524017467249,
+        "acc7": 0.48034934497816595,
+        "best_epoch": 13,
+        "last_epoch": 23,
+        "argmax_modality_predictability": 1.0,
+        "weighted_modality_predictability": 0.6210031981496789,
+        "effective_usage": 5.731060854995058,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-controls-deterministic-20261206\\D7\\1111",
+        "reused": true
+      },
+      "2222": {
+        "mae": 0.6710309698592107,
+        "acc5": 0.5807860262008734,
+        "acc7": 0.4978165938864629,
+        "best_epoch": 16,
+        "last_epoch": 26,
+        "argmax_modality_predictability": 0.7814122533748702,
+        "weighted_modality_predictability": 0.42929179622982677,
+        "effective_usage": 4.5215688894250325,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\RawD\\2222",
+        "reused": false
+      },
+      "3333": {
+        "mae": 0.6765050981763149,
+        "acc5": 0.5327510917030568,
+        "acc7": 0.44541484716157204,
+        "best_epoch": 20,
+        "last_epoch": 30,
+        "argmax_modality_predictability": 0.8992731048805815,
+        "weighted_modality_predictability": 0.501903133567621,
+        "effective_usage": 5.712999000401146,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\RawD\\3333",
+        "reused": false
+      }
+    },
+    "L2S": {
+      "1111": {
+        "mae": 0.6808558980970925,
+        "acc5": 0.5545851528384279,
+        "acc7": 0.44541484716157204,
+        "best_epoch": 18,
+        "last_epoch": 28,
+        "argmax_modality_predictability": 0.9898753894080997,
+        "weighted_modality_predictability": 0.8038575830545396,
+        "effective_usage": 5.539670760535173,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-l2-20261206\\S7\\1111",
+        "reused": true
+      },
+      "2222": {
+        "mae": 0.669905640152344,
+        "acc5": 0.5458515283842795,
+        "acc7": 0.4497816593886463,
+        "best_epoch": 19,
+        "last_epoch": 29,
+        "argmax_modality_predictability": 0.9862409138110073,
+        "weighted_modality_predictability": 0.7823495282196785,
+        "effective_usage": 5.6246980290756525,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\L2S\\2222",
+        "reused": false
+      },
+      "3333": {
+        "mae": 0.6713551733171055,
+        "acc5": 0.5720524017467249,
+        "acc7": 0.48034934497816595,
+        "best_epoch": 21,
+        "last_epoch": 31,
+        "argmax_modality_predictability": 0.9569055036344756,
+        "weighted_modality_predictability": 0.7627237397937543,
+        "effective_usage": 5.524599757173692,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\L2S\\3333",
+        "reused": false
+      }
+    },
+    "L2D": {
+      "1111": {
+        "mae": 0.6704652423941933,
+        "acc5": 0.5807860262008734,
+        "acc7": 0.49344978165938863,
+        "best_epoch": 19,
+        "last_epoch": 29,
+        "argmax_modality_predictability": 1.0,
+        "weighted_modality_predictability": 0.7253088259785161,
+        "effective_usage": 6.240565408800584,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-l2-20261206\\D7\\1111",
+        "reused": true
+      },
+      "2222": {
+        "mae": 0.6645545186434251,
+        "acc5": 0.5938864628820961,
+        "acc7": 0.5065502183406113,
+        "best_epoch": 17,
+        "last_epoch": 27,
+        "argmax_modality_predictability": 1.0,
+        "weighted_modality_predictability": 0.6403358530229961,
+        "effective_usage": 6.647652047131652,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\L2D\\2222",
+        "reused": false
+      },
+      "3333": {
+        "mae": 0.6821732018712307,
+        "acc5": 0.5414847161572053,
+        "acc7": 0.4672489082969432,
+        "best_epoch": 16,
+        "last_epoch": 26,
+        "argmax_modality_predictability": 1.0,
+        "weighted_modality_predictability": 0.6483128211080935,
+        "effective_usage": 6.447087055393491,
+        "max_reload_prediction_difference": 0.0,
+        "run_dir": "C:\\Users\\zuotian\\Desktop\\zengruotian\\MMRest\\runs\\prototype-multiseed-20261206\\L2D\\3333",
+        "reused": false
+      }
+    }
+  },
+  "test_evaluations": 0,
+  "identical_initialization_within_each_seed": true,
+  "identical_warmup_within_each_seed": true,
+  "validation_truth_sha256": "fe63bbf623632d5769144c447acba31b0d83264e4bfd2c508c1ed74a4375482c",
+  "source_differences_from_frozen_current_code": {
+    "RawS/1111": [
+      "src\\checkpoint.py",
+      "src\\config.py",
+      "src\\soft_prototypes.py",
+      "src\\solver.py"
+    ],
+    "RawD/1111": [
+      "src\\checkpoint.py",
+      "src\\config.py",
+      "src\\soft_prototypes.py",
+      "src\\solver.py"
+    ],
+    "L2S/1111": [],
+    "L2D/1111": [],
+    "RawS/2222": [],
+    "RawD/2222": [],
+    "L2S/2222": [],
+    "L2D/2222": [],
+    "RawS/3333": [],
+    "RawD/3333": [],
+    "L2S/3333": [],
+    "L2D/3333": []
+  },
+  "source_note": "The two reused raw/1111 runs predate optional L2 routing. Default raw formula was equivalence-tested and their complete validation predictions were independently reloaded under current code. Other ten runs use the frozen current src hashes."
+}

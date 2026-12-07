@@ -53,6 +53,10 @@ class MSADataset(Dataset):
 def get_loader(hp, config, shuffle=True):
     """Load DataLoader of given DialogDataset"""
 
+    config.skip_test = getattr(hp, 'skip_test', False)
+    if config.skip_test and (config.mode == 'test' or hp.dataset != 'mosi'):
+        raise ValueError('Isolated train/validation loading currently supports MOSI only')
+
     dataset = MSADataset(config)
 
     print(config.mode)

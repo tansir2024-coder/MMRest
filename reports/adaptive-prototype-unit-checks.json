@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "checks": [
+    "exact fixed-k equivalence before gate activation",
+    "gate optimizer frozen during warmup",
+    "detached distance routing preserves gate gradients",
+    "gate finite difference",
+    "non-contiguous center and Delta_M selection",
+    "removed positives and negatives match compact model",
+    "production geometry matches compact model with fig2 and eq20",
+    "K=1 geometry equals base prediction",
+    "capacity-only optimization prunes with protected anchor",
+    "K=1 finite loss",
+    "inference does not mutate state",
+    "v4 checkpoint and next-update equality",
+    "pre-activation checkpoint with empty gate Adam state",
+    "gate mismatch rejection"
+  ]
+}
