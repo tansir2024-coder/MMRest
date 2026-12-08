@@ -227,16 +227,17 @@ class EntropyGatedResidualFusion(nn.Module):
     """Lightweight entropy-guided gated residual fusion (replaces fixed 0.05 bias).
 
     Given main prediction y_main, prototype expected sentiment y_proto, and normalized
-    routing entropy e in [0, 1], computes a per-sample gate g in (0, 1) from
+    routing entropy e in [0, 1], computes a per-sample gate g in (0, max_scale) from
     [1 - e, y_proto - y_main, y_main, y_proto] and outputs:
-        y_hat = y_main + g * (y_proto - y_main)
+        y_hat = y_main + (max_scale * g) * (y_proto - y_main)
 
-    Initialized with a negative output bias (~sigmoid(-2.2) ≈ 0.10) so early training
-    stays close to the backbone and gradually increases prototype contribution when useful.
+    Bounded by `max_scale` (default 0.25) and initialized with a conservative output
+    bias so early training stays close to the backbone and never destabilizes regression.
     """
 
-    def __init__(self, hidden_dim: int = 16, init_bias: float = -2.2):
+    def __init__(self, hidden_dim: int = 16, init_bias: float = -2.0, max_scale: float = 0.25):
         super().__init__()
+        self.max_scale = float(max_scale)
         self.net = nn.Sequential(
             nn.Linear(4, hidden_dim),
             nn.GELU(),
@@ -250,7 +251,7 @@ class EntropyGatedResidualFusion(nn.Module):
         confidence = 1.0 - norm_entropy
         residual = y_proto - y_main
         gate_input = torch.cat([confidence, residual, y_main, y_proto], dim=-1)
-        gate = torch.sigmoid(self.net(gate_input))
+        gate = self.max_scale * torch.sigmoid(self.net(gate_input))
         fused = y_main + gate * residual
         return fused, gate
 

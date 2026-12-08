@@ -199,8 +199,13 @@ class MMRest(nn.Module):
                 c_feat = self.get_cluster_features(clus_text, clus_visual, clus_acoustic)
                 y_proto_all, norm_entropy_all, _ = c_sim_loss.predict_from_prototypes(c_feat)
                 if cluster_input_mode == 'unimodal':
-                    y_proto = sum(torch.chunk(y_proto_all, 3, dim=0)) / 3.0
-                    norm_entropy = sum(torch.chunk(norm_entropy_all, 3, dim=0)) / 3.0
+                    yp_chunks = torch.stack(torch.chunk(y_proto_all, 3, dim=0), dim=0)  # [3, B, 1]
+                    ne_chunks = torch.stack(torch.chunk(norm_entropy_all, 3, dim=0), dim=0)  # [3, B, 1]
+                    # Confidence-weighted aggregation across modalities (low-entropy modality gets higher weight)
+                    conf = (1.0 - ne_chunks).clamp_min(1e-3)
+                    conf_w = conf / conf.sum(dim=0, keepdim=True)
+                    y_proto = (conf_w * yp_chunks).sum(dim=0)
+                    norm_entropy = (conf_w * ne_chunks).sum(dim=0)
                 else:
                     y_proto, norm_entropy = y_proto_all, norm_entropy_all
                 preds, _ = fuse_prototype_prediction(

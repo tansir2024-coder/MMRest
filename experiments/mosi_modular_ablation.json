@@ -77,6 +77,24 @@
       "rnc_temperature": 2.0,
       "ordinal_proto_weight": 0.2,
       "fusion_mode": "entropy_gated"
+    },
+    "AB_StrongAlign": {
+      "align_cmd_weight": 2.5,
+      "align_infonce_weight": 2.5,
+      "rnc_weight": 1.0,
+      "rnc_temperature": 2.0,
+      "ordinal_proto_weight": 0.5
+    },
+    "C_Fixed": {
+      "fusion_mode": "entropy_gated"
+    },
+    "ABC_Fixed": {
+      "align_cmd_weight": 2.5,
+      "align_infonce_weight": 2.5,
+      "rnc_weight": 1.0,
+      "rnc_temperature": 2.0,
+      "ordinal_proto_weight": 0.5,
+      "fusion_mode": "entropy_gated"
     }
   }
 }

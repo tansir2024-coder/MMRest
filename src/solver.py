@@ -139,11 +139,14 @@ class Solver(object):
             mmilb_param = []
             main_param = []
             bert_param = []
+            gate_param = []
             
             for name, p in model.named_parameters():
                 if p.requires_grad:
                     if 'bert' in name:
                         bert_param.append(p)
+                    elif 'proto_fusion_gate' in name:
+                        gate_param.append(p)
                     elif 'mi' in name:
                         mmilb_param.append(p)
                     else:
@@ -153,6 +156,8 @@ class Solver(object):
                     if p.dim() > 1:  # only tensor with no less than 2 dimensions are possible to calculate fan_in/fan_out
                         # nn.init.xavier_normal_()
                         nn.init.xavier_normal_(p)
+
+            main_param = main_param + gate_param
 
         optimizer_main_group = [
             {'params': bert_param, 'weight_decay': hp.weight_decay_bert, 'lr': hp.lr_bert},
