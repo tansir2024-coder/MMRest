@@ -1,0 +1,71 @@
+{
+  "scope": "V3 validation screening (seed 1111, skip_test=True): fixing dead LR scheduler (cosine decay) and SmoothL1 regression loss on V2_StopGrad_ABC_Gate and KMeans C+Gate",
+  "seeds": [
+    1111
+  ],
+  "base": {
+    "dataset": "mosi",
+    "batch_size": 64,
+    "num_epochs": 30,
+    "patience": 10,
+    "selection_rule": "validation",
+    "seed_protocol": "complete",
+    "cluster_seed": 0,
+    "update_batch": 1,
+    "triplet_rule": "cluster",
+    "mmc_reduction": "mean_n",
+    "eta": 0.01,
+    "gamma": 0.05,
+    "projection": "fig2",
+    "use_mmc": true,
+    "use_geometry": true,
+    "k": 7,
+    "cluster_mode": "soft_prototypes",
+    "prototype_assignment": "soft",
+    "prototype_temperature": 1.0,
+    "prototype_semantic_weight": 1.0,
+    "prototype_compact_weight": 0.1,
+    "prototype_warmup_epochs": 1,
+    "prototype_route_norm": "none",
+    "prototype_gate": "none",
+    "prototype_population_diagnostics": true,
+    "skip_test": true,
+    "cluster_input_mode": "unimodal",
+    "align_cmd_weight": 0.5,
+    "align_infonce_weight": 0.5,
+    "align_infonce_temp": 0.1,
+    "align_detach_text": true,
+    "rnc_weight": 0.5,
+    "rnc_temperature": 2.0,
+    "rnc_use_metric": false,
+    "ordinal_proto_weight": 0.2,
+    "fusion_mode": "entropy_gated",
+    "text_pool_mode": "cls",
+    "pdlf_branch_gate": true,
+    "corr_loss_weight": 0.0,
+    "lr_scheduler": "cosine",
+    "task_loss": "l1",
+    "smooth_l1_beta": 0.1
+  },
+  "variants": {
+    "V3_Cosine": {},
+    "V3_Cosine_SmoothL1": {
+      "task_loss": "smooth_l1",
+      "smooth_l1_beta": 0.1
+    },
+    "V3_KMeans_Gate_Cosine": {
+      "cluster_mode": "kmeans",
+      "prototype_population_diagnostics": false,
+      "align_cmd_weight": 0.0,
+      "align_infonce_weight": 0.0,
+      "align_detach_text": false,
+      "rnc_weight": 0.0,
+      "ordinal_proto_weight": 0.0,
+      "fusion_mode": "legacy_bias",
+      "pdlf_branch_gate": true,
+      "lr_scheduler": "cosine",
+      "task_loss": "smooth_l1",
+      "smooth_l1_beta": 0.1
+    }
+  }
+}

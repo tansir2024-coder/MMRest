@@ -1,0 +1,39 @@
+{
+  "scope": "Unrun literal paper formula variants on MOSI (seed 1111, validation-only selection, single final test evaluation): C_Eq20 (Eq.20 u^T M_0 u), C_Sum (Eq.12 unnormalized sum), and C_Paper_Strict (paper triplets + sum + eq20)",
+  "seeds": [
+    1111
+  ],
+  "base": {
+    "dataset": "mosi",
+    "batch_size": 64,
+    "num_epochs": 30,
+    "patience": 10,
+    "selection_rule": "validation",
+    "seed_protocol": "complete",
+    "cluster_seed": 0,
+    "update_batch": 1,
+    "triplet_rule": "cluster",
+    "mmc_reduction": "mean_n",
+    "eta": 0.01,
+    "gamma": 0.05,
+    "projection": "fig2",
+    "use_mmc": true,
+    "use_geometry": true,
+    "k": 7,
+    "cluster_mode": "kmeans",
+    "skip_test": false
+  },
+  "variants": {
+    "C_Eq20": {
+      "projection": "eq20"
+    },
+    "C_Sum": {
+      "mmc_reduction": "sum"
+    },
+    "C_Paper_Strict": {
+      "triplet_rule": "paper",
+      "mmc_reduction": "sum",
+      "projection": "eq20"
+    }
+  }
+}

@@ -101,6 +101,12 @@ def get_args():
                         help='Module D2: lightweight SE reliability gate over PDLF [T, V, A, TAV] branches')
     parser.add_argument('--corr_loss_weight', type=float, default=0.0,
                         help='Module D3: weight for (1 - PearsonCorr) auxiliary regression loss')
+    parser.add_argument('--lr_scheduler', choices=['plateau', 'cosine'], default='plateau',
+                        help='LR scheduler (plateau preserves original; cosine fixes dead patience=20 decay)')
+    parser.add_argument('--task_loss', choices=['l1', 'smooth_l1'], default='l1',
+                        help='regression task loss (l1 preserves original; smooth_l1 smooths gradients near 0)')
+    parser.add_argument('--smooth_l1_beta', type=float, default=0.1,
+                        help='beta threshold for SmoothL1Loss when --task_loss smooth_l1')
     parser.add_argument('--skip_test', type=str2bool, default=False,
                         help='training/validation diagnosis only; do not load or evaluate test split')
     parser.add_argument('--seed_protocol', choices=['complete', 'legacy_torch'], default='complete')

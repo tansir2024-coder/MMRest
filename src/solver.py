@@ -10,7 +10,7 @@ import itertools
 import shutil
 import hashlib
 import torch.nn.functional as F
-from torch.optim.lr_scheduler import ReduceLROnPlateau
+from torch.optim.lr_scheduler import ReduceLROnPlateau, CosineAnnealingLR
 from pathlib import Path
 from datetime import datetime
 
@@ -130,6 +130,9 @@ class Solver(object):
         # criterion
         if self.hp.dataset == "ur_funny":
             self.criterion = criterion = nn.CrossEntropyLoss(reduction="mean")
+        elif getattr(self.hp, 'task_loss', 'l1') == 'smooth_l1':
+            self.criterion = criterion = nn.SmoothL1Loss(
+                beta=float(getattr(self.hp, 'smooth_l1_beta', 0.1)), reduction="mean")
         else:  # mosi and mosei are regression datasets
             self.criterion = criterion = nn.L1Loss(reduction="mean")
 
@@ -173,8 +176,12 @@ class Solver(object):
         if self.is_train:
             self._prepare_metric_optimizer()
 
-        self.scheduler_main = ReduceLROnPlateau(
-            self.optimizer_main, mode='min', patience=hp.when, factor=0.5, verbose=True)
+        if getattr(self.hp, 'lr_scheduler', 'plateau') == 'cosine':
+            self.scheduler_main = CosineAnnealingLR(
+                self.optimizer_main, T_max=max(1, int(hp.num_epochs)), eta_min=1e-6)
+        else:
+            self.scheduler_main = ReduceLROnPlateau(
+                self.optimizer_main, mode='min', patience=hp.when, factor=0.5, verbose=True)
 
     def _prepare_metric_optimizer(self):
         if self.optimizer_metric is not None:
@@ -510,10 +517,12 @@ class Solver(object):
                         if self.hp.use_geometry and getattr(self.c_sim_loss, '_cached_K', 0) > 0 and not model.geometry_executed:
                             raise RuntimeError('Expected geometry branch was skipped')
 
-                        if self.hp.dataset in ['mosi', 'mosei', 'mosei_senti'] and test:
-                            criterion = nn.L1Loss()
+                        if self.hp.dataset in ['mosi', 'mosei', 'mosei_senti']:
+                            eval_criterion = nn.L1Loss()
+                        else:
+                            eval_criterion = criterion
 
-                        total_loss += criterion(preds, y).item() * batch_size
+                        total_loss += eval_criterion(preds, y).item() * batch_size
                         seen_samples += batch_size
 
                         results.append(preds)
@@ -589,7 +598,10 @@ class Solver(object):
 
                 end = time.time()
                 duration = end - start
-                scheduler_main.step(val_loss)
+                if getattr(self.hp, 'lr_scheduler', 'plateau') == 'cosine':
+                    scheduler_main.step()
+                else:
+                    scheduler_main.step(val_loss)
                 trace_row = {'epoch': epoch, 'train_loss': train_loss, 'valid_mae': val_loss}
                 if self.soft_prototypes:
                     trace_row['prototype_initialized'] = bool(self.c_sim_loss.initialized)
