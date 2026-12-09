@@ -17,8 +17,8 @@ class SoftPrototypeLoss(PyMMLCNLoss):
                  gate_mode='none', gate_penalty=0.02, gate_threshold=0.5,
                  gate_initial_probability=0.9, cluster_input_mode='unimodal',
                  align_cmd_weight=0.0, align_infonce_weight=0.0, align_infonce_temp=0.1,
-                 rnc_weight=0.0, rnc_temperature=2.0, rnc_use_metric=False,
-                 ordinal_proto_weight=0.0, **kwargs):
+                 align_detach_text=False, rnc_weight=0.0, rnc_temperature=2.0,
+                 rnc_use_metric=False, ordinal_proto_weight=0.0, **kwargs):
         super().__init__(**kwargs)
         if (not all(math.isfinite(v) for v in (temperature, semantic_weight, compact_weight))
                 or temperature <= 0 or min(semantic_weight, compact_weight) < 0):
@@ -37,6 +37,7 @@ class SoftPrototypeLoss(PyMMLCNLoss):
         self.align_cmd_weight = float(align_cmd_weight)
         self.align_infonce_weight = float(align_infonce_weight)
         self.align_infonce_temp = float(align_infonce_temp)
+        self.align_detach_text = bool(align_detach_text)
         self.rnc_weight = float(rnc_weight)
         self.rnc_temperature = float(rnc_temperature)
         self.rnc_use_metric = bool(rnc_use_metric)
@@ -242,6 +243,7 @@ class SoftPrototypeLoss(PyMMLCNLoss):
             align_cmd_weight=self.align_cmd_weight,
             align_infonce_weight=self.align_infonce_weight,
             align_infonce_temp=self.align_infonce_temp,
+            align_detach_text=self.align_detach_text,
             rnc_weight=self.rnc_weight,
             rnc_temperature=self.rnc_temperature,
             rnc_use_metric=self.rnc_use_metric,

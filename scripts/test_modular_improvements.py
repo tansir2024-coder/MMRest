@@ -19,6 +19,9 @@ from improvements import (
     prototype_expected_sentiment,
     EntropyGatedResidualFusion,
     fuse_prototype_prediction,
+    masked_cls_mean_pool,
+    PDLFBranchGate,
+    pearson_correlation_loss,
 )
 from soft_prototypes import SoftPrototypeLoss, PrototypeOptimizer, metric_from_config
 from checkpoint import save_checkpoint, restore_checkpoint
@@ -46,6 +49,44 @@ def test_module_a_alignment(device):
     # Batch size 1 edge case must remain finite
     single = text_anchored_infonce_loss(ct[:1].detach(), cv[:1].detach(), ca[:1].detach())
     assert torch.isfinite(single) and float(single) == 0.0
+
+    # Asymmetric stop-grad text anchor must send zero gradient to text while updating V/A
+    ct2 = torch.randn(b, d, device=device, requires_grad=True)
+    cv2 = torch.randn(b, d, device=device, requires_grad=True)
+    ca2 = torch.randn(b, d, device=device, requires_grad=True)
+    asym = modality_cmd_loss(ct2, cv2, ca2, detach_text=True) + text_anchored_infonce_loss(ct2, cv2, ca2, detach_text=True)
+    asym.backward()
+    assert ct2.grad is None or float(ct2.grad.norm()) == 0.0
+    assert cv2.grad.norm() > 0 and ca2.grad.norm() > 0
+
+
+def test_module_d_pdlf_and_corr(device):
+    torch.manual_seed(4)
+    b, seq_len, dim = 10, 12, 64
+    enc = torch.randn(b, seq_len, dim, device=device, requires_grad=True)
+    mask = torch.ones(b, seq_len, device=device)
+    mask[:, -4:] = 0
+    pooled = masked_cls_mean_pool(enc, mask)
+    assert pooled.shape == (b, dim) and torch.isfinite(pooled).all()
+    pooled.square().mean().backward()
+    assert enc.grad[:, -4:].abs().max() == 0 and enc.grad[:, :-4].norm() > 0
+
+    branches = [torch.randn(b, 50, device=device, requires_grad=True) for _ in range(4)]
+    gate = PDLFBranchGate(branch_dim=50, num_branches=4).to(device)
+    out, scales = gate(branches)
+    # Initialized at exact identity scaling = 1.0
+    torch.testing.assert_close(scales, torch.ones(b, 4, device=device), atol=1e-6, rtol=1e-6)
+    torch.testing.assert_close(out, torch.cat(branches, dim=1), atol=1e-6, rtol=1e-6)
+    out.square().mean().backward()
+    assert any(p.grad is not None and p.grad.norm() > 0 for p in gate.parameters())
+
+    preds = torch.randn(b, 1, device=device, requires_grad=True)
+    targets = torch.linspace(-3.0, 3.0, b, device=device).unsqueeze(-1)
+    closs = pearson_correlation_loss(preds, targets)
+    assert torch.isfinite(closs) and 0.0 <= float(closs) <= 2.0 + 1e-5
+    assert float(pearson_correlation_loss(targets, targets)) < 1e-5
+    closs.backward()
+    assert preds.grad is not None and preds.grad.norm() > 0
 
 
 def test_module_b_continuous_metric(device):
@@ -229,5 +270,6 @@ if __name__ == '__main__':
         test_module_a_alignment(dev)
         test_module_b_continuous_metric(dev)
         test_module_c_fusion(dev)
+        test_module_d_pdlf_and_corr(dev)
         test_ablation_integration_and_checkpoint(dev)
-        print(f'PASS on {dev}: Module A (CMD+InfoNCE), Module B (RnC+Ordinal), Module C (EntropyGated), ablation toggles & checkpoint reload')
+        print(f'PASS on {dev}: Module A (CMD+InfoNCE+StopGrad), Module B (RnC+Ordinal), Module C (EntropyGated), Module D (Pool+Gate+Corr), ablation toggles & checkpoint reload')

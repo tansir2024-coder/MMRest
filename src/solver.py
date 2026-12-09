@@ -28,6 +28,7 @@ from training_utils import average_accumulated_gradients
 from run_record import write_json
 from soft_prototypes import SoftPrototypeLoss, PrototypeOptimizer
 from prototype_diagnostics import summarize_memberships
+from improvements import pearson_correlation_loss
 
 
 class ConsoleFileTee(io.TextIOBase):
@@ -92,6 +93,7 @@ class Solver(object):
                 align_cmd_weight=getattr(hp, 'align_cmd_weight', 0.0),
                 align_infonce_weight=getattr(hp, 'align_infonce_weight', 0.0),
                 align_infonce_temp=getattr(hp, 'align_infonce_temp', 0.1),
+                align_detach_text=getattr(hp, 'align_detach_text', False),
                 rnc_weight=getattr(hp, 'rnc_weight', 0.0),
                 rnc_temperature=getattr(hp, 'rnc_temperature', 2.0),
                 rnc_use_metric=getattr(hp, 'rnc_use_metric', False),
@@ -145,7 +147,7 @@ class Solver(object):
                 if p.requires_grad:
                     if 'bert' in name:
                         bert_param.append(p)
-                    elif 'proto_fusion_gate' in name:
+                    elif 'proto_fusion_gate' in name or 'pdlf_branch_gate' in name:
                         gate_param.append(p)
                     elif 'mi' in name:
                         mmilb_param.append(p)
@@ -404,6 +406,9 @@ class Solver(object):
                         loss_mmrest = feats_c.new_zeros(())
                     if stage == 1:
                         y_loss = criterion(preds, y)
+                        corr_w = getattr(self.hp, 'corr_loss_weight', 0.0)
+                        if corr_w > 0:
+                            y_loss = y_loss + float(corr_w) * pearson_correlation_loss(preds, y)
                         if self.soft_prototypes and bool(self.c_sim_loss.initialized) and i_batch == 0:
                             targets = (clus_text, clus_visual, clus_acoustic, self.c_sim_loss.centers,
                                        self.c_sim_loss.sentiment_logits, self.c_sim_loss.M_0, self.c_sim_loss.Delta_M)

@@ -82,6 +82,8 @@ def get_args():
                         help='Module A2: text-anchored cross-modal InfoNCE alignment weight')
     parser.add_argument('--align_infonce_temp', type=float, default=0.1,
                         help='temperature for text-anchored InfoNCE alignment')
+    parser.add_argument('--align_detach_text', type=str2bool, default=False,
+                        help='stop-grad on text anchor in CMD/InfoNCE so V/A noise cannot corrupt BERT')
     parser.add_argument('--rnc_weight', type=float, default=0.0,
                         help='Module B1: Rank-N-Contrast continuous regression metric loss weight')
     parser.add_argument('--rnc_temperature', type=float, default=2.0,
@@ -93,6 +95,12 @@ def get_args():
     parser.add_argument('--fusion_mode', choices=['legacy_bias', 'proto_expected', 'entropy_gated'],
                         default='legacy_bias',
                         help='Module C: decision-level fusion mode (legacy_bias preserves original MMRest)')
+    parser.add_argument('--text_pool_mode', choices=['cls', 'cls_mean'], default='cls',
+                        help='Module D1: BERT pooling (cls preserves original, cls_mean averages CLS + masked mean)')
+    parser.add_argument('--pdlf_branch_gate', type=str2bool, default=False,
+                        help='Module D2: lightweight SE reliability gate over PDLF [T, V, A, TAV] branches')
+    parser.add_argument('--corr_loss_weight', type=float, default=0.0,
+                        help='Module D3: weight for (1 - PearsonCorr) auxiliary regression loss')
     parser.add_argument('--skip_test', type=str2bool, default=False,
                         help='training/validation diagnosis only; do not load or evaluate test split')
     parser.add_argument('--seed_protocol', choices=['complete', 'legacy_torch'], default='complete')
@@ -281,7 +289,7 @@ def get_args():
                 not 0 < args.prototype_gate_threshold < args.prototype_gate_initial_probability < 1):
             parser.error('Invalid gate schedule, learning rate, penalty or probabilities')
     if (min(args.align_cmd_weight, args.align_infonce_weight,
-            args.rnc_weight, args.ordinal_proto_weight) < 0 or
+            args.rnc_weight, args.ordinal_proto_weight, args.corr_loss_weight) < 0 or
             min(args.align_infonce_temp, args.rnc_temperature) <= 0):
         parser.error('Modular improvement weights must be nonnegative and temperatures positive')
     if args.fusion_mode != 'legacy_bias' and args.cluster_mode != 'soft_prototypes':

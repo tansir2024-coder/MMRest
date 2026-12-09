@@ -11,7 +11,12 @@ from modules.transformer import TransformerEncoder
 import torchvision
 from torchvision import models
 from geometry import project_bias
-from improvements import EntropyGatedResidualFusion, fuse_prototype_prediction
+from improvements import (
+    EntropyGatedResidualFusion,
+    PDLFBranchGate,
+    fuse_prototype_prediction,
+    masked_cls_mean_pool,
+)
 
 
 
@@ -142,6 +147,8 @@ class MMRest(nn.Module):
             self.clus_fused = nn.Linear(64 * 3, 64)
         if getattr(hp, 'fusion_mode', 'legacy_bias') == 'entropy_gated':
             self.proto_fusion_gate = EntropyGatedResidualFusion()
+        if getattr(hp, 'pdlf_branch_gate', False):
+            self.pdlf_branch_gate = PDLFBranchGate(branch_dim=50, num_branches=4)
 
     def get_cluster_features(self, clus_text, clus_visual, clus_acoustic):
         """Return [3B, D] unimodal features or [B, D] fused joint features for clustering."""
@@ -158,7 +165,10 @@ class MMRest(nn.Module):
         enc_word = self.text_enc(sentences, bert_sent, bert_sent_type,
                                  bert_sent_mask)
         # pdb.set_trace()
-        text = enc_word[:, 0, :]
+        if getattr(self.hp, 'text_pool_mode', 'cls') == 'cls_mean':
+            text = masked_cls_mean_pool(enc_word, bert_sent_mask)
+        else:
+            text = enc_word[:, 0, :]
         clus_text = self.clus_text(text)
         
         acoustic, aco_rnn_output = self.acoustic_enc(
@@ -178,8 +188,12 @@ class MMRest(nn.Module):
         res3 = self.getresNet3(acoustic.unsqueeze(2)).squeeze(2)  
 
 
-        res_all = torch.cat([res, res2, res3], dim=1)  # [64, 1536]
-        xxx = torch.cat([res_all, qwer], dim=1).unsqueeze(2)
+        if getattr(self.hp, 'pdlf_branch_gate', False) and hasattr(self, 'pdlf_branch_gate'):
+            gated_all, _ = self.pdlf_branch_gate([res, res2, res3, qwer])
+            xxx = gated_all.unsqueeze(2)
+        else:
+            res_all = torch.cat([res, res2, res3], dim=1)  # [64, 1536]
+            xxx = torch.cat([res_all, qwer], dim=1).unsqueeze(2)
         res_mm = self.conv_res(xxx).squeeze(2)
 
         # pdb.set_trace()

@@ -50,11 +50,17 @@ def central_moment_discrepancy(x1: torch.Tensor, x2: torch.Tensor, n_moments: in
 
 
 def modality_cmd_loss(ct: torch.Tensor, cv: torch.Tensor, ca: torch.Tensor,
-                      n_moments: int = 5) -> torch.Tensor:
-    """Pairwise CMD loss aligning text, visual, and acoustic spaces."""
+                      n_moments: int = 5, detach_text: bool = False) -> torch.Tensor:
+    """Pairwise CMD loss aligning text, visual, and acoustic spaces.
+
+    When `detach_text=True` (asymmetric language-anchored alignment), visual and
+    acoustic representations align toward a stop-grad text anchor so audio-visual
+    noise cannot corrupt BERT's language representation.
+    """
+    ct_ref = ct.detach() if detach_text else ct
     return (
-        central_moment_discrepancy(ct, cv, n_moments=n_moments)
-        + central_moment_discrepancy(ct, ca, n_moments=n_moments)
+        central_moment_discrepancy(ct_ref, cv, n_moments=n_moments)
+        + central_moment_discrepancy(ct_ref, ca, n_moments=n_moments)
         + central_moment_discrepancy(cv, ca, n_moments=n_moments)
     ) / 3.0
 
@@ -72,19 +78,20 @@ def _paired_infonce(anchor: torch.Tensor, positive: torch.Tensor, temperature: f
 
 
 def text_anchored_infonce_loss(ct: torch.Tensor, cv: torch.Tensor, ca: torch.Tensor,
-                               temperature: float = 0.1) -> torch.Tensor:
+                               temperature: float = 0.1, detach_text: bool = False) -> torch.Tensor:
     """Text-anchored cross-modal InfoNCE pulling same-sample (T, V) and (T, A) together."""
     if temperature <= 0 or not math.isfinite(temperature):
         raise ValueError('InfoNCE temperature must be positive and finite')
+    ct_ref = ct.detach() if detach_text else ct
     return 0.5 * (
-        _paired_infonce(ct, cv, temperature=temperature)
-        + _paired_infonce(ct, ca, temperature=temperature)
+        _paired_infonce(ct_ref, cv, temperature=temperature)
+        + _paired_infonce(ct_ref, ca, temperature=temperature)
     )
 
 
 def compute_modality_alignment_losses(feats: torch.Tensor, cmd_weight: float = 0.0,
                                       infonce_weight: float = 0.0, temperature: float = 0.1,
-                                      n_moments: int = 5) -> dict:
+                                      n_moments: int = 5, detach_text: bool = False) -> dict:
     """Compute active modality alignment terms from concatenated [3B, D] (L, V, A) features."""
     terms = {}
     if cmd_weight <= 0 and infonce_weight <= 0:
@@ -93,10 +100,12 @@ def compute_modality_alignment_losses(feats: torch.Tensor, cmd_weight: float = 0
         raise ValueError('Modality alignment requires non-empty [3B, D] concatenated L/V/A features')
     ct, cv, ca = feats.chunk(3, dim=0)
     if cmd_weight > 0:
-        terms['align_cmd'] = float(cmd_weight) * modality_cmd_loss(ct, cv, ca, n_moments=n_moments)
+        terms['align_cmd'] = float(cmd_weight) * modality_cmd_loss(
+            ct, cv, ca, n_moments=n_moments, detach_text=detach_text
+        )
     if infonce_weight > 0:
         terms['align_infonce'] = float(infonce_weight) * text_anchored_infonce_loss(
-            ct, cv, ca, temperature=temperature
+            ct, cv, ca, temperature=temperature, detach_text=detach_text
         )
     return terms
 
@@ -277,6 +286,59 @@ def fuse_prototype_prediction(y_main: torch.Tensor, y_proto: torch.Tensor,
 
 
 # ---------------------------------------------------------------------------
+# Module D: Lightweight PDLF Upgrades (Masked Pooling, Branch Gate, Corr Loss)
+# ---------------------------------------------------------------------------
+
+def masked_cls_mean_pool(enc_word: torch.Tensor, bert_sent_mask: torch.Tensor) -> torch.Tensor:
+    """Combine BERT [CLS] token with attention-masked mean pooling (0 extra params)."""
+    cls_tok = enc_word[:, 0, :]
+    mask = bert_sent_mask.to(enc_word.dtype).unsqueeze(-1)  # [B, L, 1]
+    denom = mask.sum(dim=1).clamp_min(1.0)
+    mean_tok = (enc_word * mask).sum(dim=1) / denom
+    return 0.5 * cls_tok + 0.5 * mean_tok
+
+
+class PDLFBranchGate(nn.Module):
+    """Lightweight SE-style reliability gate over the 4 PDLF branches [T, V, A, TAV].
+
+    Initialized to exact identity scaling (weight=1.0 for every branch) via
+    `1.0 + 0.5 * tanh(net(x))`, so early training matches baseline behavior and
+    smoothly learns to down-weight noisy visual/acoustic frames per sample.
+    """
+
+    def __init__(self, branch_dim: int = 50, num_branches: int = 4, hidden_dim: int = 16):
+        super().__init__()
+        self.branch_dim = int(branch_dim)
+        self.num_branches = int(num_branches)
+        self.net = nn.Sequential(
+            nn.Linear(self.branch_dim * self.num_branches, hidden_dim),
+            nn.GELU(),
+            nn.Linear(hidden_dim, self.num_branches),
+        )
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+
+    def forward(self, branches):
+        concat = torch.cat(branches, dim=1)  # [B, 200]
+        scales = 1.0 + 0.5 * torch.tanh(self.net(concat))  # [B, 4] in (0.5, 1.5), init=1.0
+        gated = [b * scales[:, i:i + 1] for i, b in enumerate(branches)]
+        return torch.cat(gated, dim=1), scales
+
+
+def pearson_correlation_loss(preds: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+    """Differentiable 1 - PearsonCorr loss for continuous sentiment regression."""
+    p = preds.reshape(-1)
+    y = targets.reshape(-1)
+    if len(p) < 2:
+        return p.sum() * 0.0
+    p_c = p - p.mean()
+    y_c = y - y.mean()
+    denom = torch.sqrt(p_c.square().sum().clamp_min(1e-8) * y_c.square().sum().clamp_min(1e-8))
+    corr = (p_c * y_c).sum() / denom
+    return 1.0 - corr.clamp(-1.0, 1.0)
+
+
+# ---------------------------------------------------------------------------
 # Unified helper for SoftPrototypeLoss / Solver integration
 # ---------------------------------------------------------------------------
 
@@ -288,6 +350,7 @@ def compute_auxiliary_improvement_losses(feats: torch.Tensor, labels: torch.Tens
                                          align_cmd_weight: float = 0.0,
                                          align_infonce_weight: float = 0.0,
                                          align_infonce_temp: float = 0.1,
+                                         align_detach_text: bool = False,
                                          rnc_weight: float = 0.0,
                                          rnc_temperature: float = 2.0,
                                          rnc_use_metric: bool = False,
@@ -300,6 +363,7 @@ def compute_auxiliary_improvement_losses(feats: torch.Tensor, labels: torch.Tens
             cmd_weight=align_cmd_weight,
             infonce_weight=align_infonce_weight,
             temperature=align_infonce_temp,
+            detach_text=align_detach_text,
         ))
     terms.update(compute_continuous_metric_losses(
         feats,
